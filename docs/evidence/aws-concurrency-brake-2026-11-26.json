@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-26T02:31:12.550332+00:00",
+  "service": "demo",
+  "before": 2,
+  "injected": 0,
+  "invoke_error": "TooManyRequestsException",
+  "passed": true,
+  "next_step": "Create a fresh plan and apply it to restore concurrency to two"
+}

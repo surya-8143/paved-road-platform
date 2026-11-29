@@ -85,3 +85,28 @@ class CloudContract(unittest.TestCase):
             value["filename"] = str(path)
             path.write_bytes(b"changed bytes")
             with self.assertRaises(ValueError): cloud.validate_plan_package(plan,path)
+
+    def test_low_credits_cannot_block_read_only_status_or_cleanup(self):
+        plan = self.free_plan()
+        plan["accountPlanRemainingCredits"]["amount"] = 0
+        plan["accountPlanStatus"] = "EXPIRED"
+        cloud.require_free_plan(plan,ACCOUNT,NOW,provisioning=False)
+        with self.assertRaises(ValueError):
+            cloud.require_free_plan(plan,"999999999999",NOW,provisioning=False)
+
+    def test_cleanup_refuses_creates_updates_foreign_resources_and_roles(self):
+        from copy import deepcopy
+        plan = {"variables":{k:{"value":v} for k,v in {"account_id":ACCOUNT,"region":"ap-southeast-2","service_name":"demo"}.items()},
+                "resource_changes":[{"address":"module.service.aws_lambda_function.service","type":"aws_lambda_function", "change":{
+                   "actions":["delete"],"after":None,"before":{"function_name":"paved-demo","tags":{"Project":"paved-road","Service":"demo","Owner":"surya-8143","ManagedBy":"opentofu"}}}}]}
+        cloud.validate_destroy_plan(plan,"demo",ACCOUNT,"ap-southeast-2")
+        for action in (["create"],["update"],["delete","create"]):
+            other=deepcopy(plan)
+            other["resource_changes"][0]["change"]["actions"]=action
+            with self.assertRaises(ValueError): cloud.validate_destroy_plan(other,"demo",ACCOUNT,"ap-southeast-2")
+        other=deepcopy(plan)
+        other["resource_changes"][0]["change"]["before"]["function_name"]="foreign"
+        with self.assertRaises(ValueError): cloud.validate_destroy_plan(other,"demo",ACCOUNT,"ap-southeast-2")
+        other=deepcopy(plan)
+        other["resource_changes"][0]["address"]="aws_iam_role.runtime"
+        with self.assertRaises(ValueError): cloud.validate_destroy_plan(other,"demo",ACCOUNT,"ap-southeast-2")

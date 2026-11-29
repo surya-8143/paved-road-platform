@@ -1,0 +1,10 @@
+{
+  "finding": "AWS-owned encryption was known empty array after refresh; original policy falsely denied it",
+  "provider": "hashicorp/aws 6.73.0",
+  "actions": [
+    "no-op"
+  ],
+  "server_side_encryption": [],
+  "after_unknown": null,
+  "resolution": "Accept known [] or explicit enabled=false with no KMS ARN; missing, unknown and KMS variants remain denied"
+}

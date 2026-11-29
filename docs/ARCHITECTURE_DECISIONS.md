@@ -1,6 +1,6 @@
 # Architecture decisions
 
-Decisions recorded 2026-11-20. These reflect implemented choices, with live AWS work explicitly pending.
+Decisions updated 2026-11-21. These reflect implemented choices; live acceptance results are tracked separately in PROJECT_STATUS.md.
 
 ## 1. Separate application, platform and consumer repositories
 
@@ -16,7 +16,7 @@ Initial Debian and Alpine builds failed the actual vulnerability gate. The selec
 
 ## 4. Resolve one offline provider unknown through a source contract
 
-AWS provider 6.73.0 marks an omitted DynamoDB secondary-index set unknown for a new table. The offline checker accepts an empty set only for the fixed, fingerprinted module, exact new-table address and no restore/import source. It preserves the original plan, rejects changed sources and leaves other unknowns intact. This targeted offline rule is not an online apply gate; cloud planning still needs fresh account evidence and a reviewed equivalent contract.
+AWS provider 6.73.0 marks an omitted DynamoDB secondary-index set unknown for a new table. The offline checker accepts an empty set only for the fixed, fingerprinted module, exact new-table address and no restore/import source. It preserves the original plan, rejects changed sources and leaves other unknowns intact. This narrow normalization is also reused by the local online runner, which replaces the offline context with fresh regional inventory and validates account, region and runtime-role ownership before applying the shared policy. The offline checker alone remains insufficient for deployment approval.
 
 ## 5. Use current Kyverno CEL policy APIs and a native availability guard
 
@@ -28,6 +28,25 @@ An outage drill discovered that a graceful zero-replica shutdown deletes managed
 
 One kind node and one admission replica fit the 16 GB laptop. Optional Argo components are scaled to zero, service resources are bounded, and API/HTTP access is loopback-only. This is not high availability. NetworkPolicy enforcement is deliberately not claimed with the default kind CNI. Use a real enforcing CNI and test connectivity before adding that claim.
 
-## 7. Do not bypass the AWS account restriction with static administrator keys
+## 7. Keep the owner-selected personal Free Plan
 
-The supplied console is the managed Builder ID project experience, whose IAM constraints conflict with the planned GitHub OIDC bootstrap. A paid-plan/advanced activation must not happen automatically. The college lab is a possible alternative only if its actual permissions permit the required resources and identity setup. Offline infrastructure checks and local Kubernetes demonstrate useful engineering while this account decision remains unresolved; they do not count as an AWS deployment.
+The owner explicitly declined Paid Plan/advanced activation. The managed account denies identity-provider operations, but permits custom runtime roles under `/paved-road/`. The private state bucket and runtime boundaries have been applied successfully. GitHub OIDC remains unavailable; no static AWS keys are stored in GitHub.
+
+The selected cloud profile is a local, trusted-operator workflow. Windows AWS CLI login supplies automatically refreshed temporary credentials through a private credential process consumed by the WSL SDK/OpenTofu. The runner validates account/Free Plan/credits, signed release identity, exact saved-plan digest, package hash, and fresh regional capacity. GitHub CI produces signed artifacts; the operator explicitly plans/applies cloud changes. This is not unattended AWS CD or an IAM boundary against the owner.
+
+```mermaid
+flowchart LR
+    Repo[Service repository] --> CI[Read-only tests and scans]
+    CI --> Release[Signed ZIP, images and SBOMs]
+    Release --> Verify[Local release verifier]
+    Login[Personal AWS CLI login] --> Session[Refreshing temporary session]
+    Session --> Plan[OpenTofu saved plan]
+    Verify --> Plan
+    Inventory[Fresh AWS regional inventory] --> Gate[Policy and hash checks]
+    Plan --> Gate
+    Gate --> AWS[Authenticated Lambda and DynamoDB]
+    Plan --> State[Private versioned S3 state]
+    Release --> GitOps[Local Argo CD and Kyverno]
+```
+
+The operator's managed owner role is broader than the runtime roles. A local lock serializes this runner, while S3 locking protects each state key; neither excludes console changes or deployments from another host. Credits, reserved concurrency and provisioned capacity reduce exposure without proving zero cost.

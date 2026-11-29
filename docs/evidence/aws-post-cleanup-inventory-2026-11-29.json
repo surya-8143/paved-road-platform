@@ -1,0 +1,33 @@
+{
+  "mode": "online",
+  "region": "ap-southeast-2",
+  "inventory_timestamp": "2026-11-29T18:20:08.368009+00:00",
+  "other_usage": {
+    "functions": 0,
+    "read_capacity": 0,
+    "write_capacity": 0,
+    "alarms": 0
+  },
+  "observed": {
+    "functions": [],
+    "tables": [],
+    "alarms": [],
+    "lambda_limits": {
+      "TotalCodeSize": 322122547200,
+      "CodeSizeUnzipped": 262144000,
+      "CodeSizeZipped": 52428800,
+      "ConcurrentExecutions": 400,
+      "UnreservedConcurrentExecutions": 400
+    }
+  },
+  "account_plan": {
+    "accountPlanType": "FREE",
+    "accountPlanStatus": "ACTIVE",
+    "accountPlanRemainingCredits": {
+      "amount": 139.999794,
+      "unit": "USD"
+    },
+    "accountPlanExpirationDate": "2027-05-19T05:16:02.787000+00:00"
+  },
+  "scope": "Regional Lambda/table/alarm inventory after service teardown; not an empty-account claim"
+}

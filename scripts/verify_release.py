@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--repository", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--workflow-sha", required=True)
+    parser.add_argument("--lambda-only", action="store_true", help="Verify only the signed manifest and Lambda ZIP/SBOM; no image verification claim")
     args = parser.parse_args()
     for value in (args.commit, args.workflow_sha):
         if not re.fullmatch("[a-f0-9]{40}", value):
@@ -54,6 +55,9 @@ def main():
     checked_hash(root / "lambda/lambda.zip", release["lambda_sha256"])
     checked_hash(root / "lambda/sbom.cdx.json", release["lambda_sbom_sha256"])
     subprocess.run(["cosign", "verify-blob", *verify, "--bundle", str(root / "lambda/lambda.sigstore.json"), str(root / "lambda/lambda.zip")], check=True)
+    if args.lambda_only:
+        print("PASS: signed release manifest and Lambda ZIP/SBOM; image checks not requested")
+        return
     subprocess.run(["cosign", "verify", *verify, release["image"]], check=True, stdout=subprocess.DEVNULL)
     children = set()
     for item in release["architectures"]:

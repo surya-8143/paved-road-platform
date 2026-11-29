@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-29T18:15:10.669280+00:00",
+  "service": "demo",
+  "unauthenticated_status": 403,
+  "authenticated_health": {
+    "status": "ok",
+    "uptime_s": 1.2
+  },
+  "hello": {
+    "message": "Hello, Surya!"
+  },
+  "counter_values": [
+    3,
+    4
+  ],
+  "dynamodb_consistent_read": 4,
+  "lambda_sha256": "7fb797e3eb70d7b40a4bde8e40ef5687ce4f99194f63eab72cca65b5240684e7",
+  "url_authentication": "AWS_IAM",
+  "passed": true
+}

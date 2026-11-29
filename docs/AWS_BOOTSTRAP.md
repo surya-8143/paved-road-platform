@@ -10,7 +10,7 @@ The local operator uses the existing managed owner session from `aws login`. **T
 
 State storage enables all four Block Public Access flags, bucket-owner-enforced ownership, AES256 encryption, versioning and TLS-only requests. Noncurrent versions expire after 30 days; incomplete multipart uploads after one day. The bucket has `prevent_destroy` and no forced deletion. Runtime roles are created under `/paved-road/`; AWS-managed roles are not changed.
 
-The selected region is Sydney (`ap-southeast-2`). Service stacks use `services/<service>/terraform.tfstate` and native S3 locking. Bootstrap state remains local under `~/.local/state/paved-road/<account>/<region>/bootstrap/bootstrap` in WSL. The parent directory is private and new files use umask 077. Keep an encrypted backup of this directory outside Git before changing or removing the WSL distribution.
+The selected region is Sydney (`ap-southeast-2`). Service stacks use `services/<service>/terraform.tfstate` and native S3 locking. Bootstrap state remains local under `~/.local/state/paved-road/<account>/<region>/bootstrap/bootstrap` in WSL. The parent directory is private and new files use umask 077. Keep an encrypted backup outside WSL and Git before changing or removing the Linux distribution. In PowerShell, run `scripts/Backup-BootstrapState.ps1 -AccountId <account>`. It backs up only the bootstrap state (not the CLI credential cache) under `D:\CLOUD\.local\backups`, using Windows DPAPI CurrentUser, and verifies encryption/decryption returns identical bytes. The backup can be decrypted only with the same Windows user's DPAPI keys; it is not a portable cross-machine backup. Preserve the returned file hash. Recovery uses DPAPI `Unprotect` with the same entropy string documented in the script, then restores state only into an empty recovery workspace after checking its lineage. Never overwrite a newer state file blindly.
 
 ## Setup
 
@@ -59,9 +59,11 @@ Inventory is refreshed immediately before apply. A local advisory lock serialize
 
 ## Live checks, drift and cleanup
 
-The smoke test verifies the deployed ZIP hash, unauthenticated HTTP 403, signed health/hello responses, and two counter increments against a consistent DynamoDB read. The endpoint stays `AWS_IAM`; this profile does not expose a public demo URL. Function URLs require both invocation permissions under current AWS rules.
+For smoke checks, the verifier checks the signed release manifest and Lambda ZIP/SBOM without rechecking unrelated container artifacts; full release/image verification remains mandatory for plan/apply. The smoke test verifies the deployed ZIP hash, unauthenticated HTTP 403, signed health/hello responses, and two counter increments against a consistent DynamoDB read. The endpoint stays `AWS_IAM`; this profile does not expose a public demo URL. Function URLs require both invocation permissions under current AWS rules.
 
 A fresh `plan` refreshes actual resources and reports drift. Apply the reviewed plan to repair it. There is no autonomous cloud drift-remediation schedule.
+
+For the controlled recovery drill, `-Action drift-probe -Service demo` checks ownership and the starting concurrency of two, sets it to zero, and requires an invocation to fail with `TooManyRequestsException`. Unexpected errors restore the original limit. A successful probe intentionally leaves the demo paused: immediately create a fresh `plan` with its signed release and apply the reviewed hash to restore concurrency to two, then run `smoke`. This is only for the disposable project demo.
 
 ```powershell
 .\scripts\Invoke-FreePlan.ps1 -Action status -AccountId <account>
@@ -69,7 +71,7 @@ A fresh `plan` refreshes actual resources and reports drift. Apply the reviewed 
 .\scripts\Invoke-FreePlan.ps1 -Action destroy -AccountId <account> -Service demo -PlanSha256 <printed-plan-hash>
 ```
 
-Destroy applies only the reviewed service plan. It removes the service's Lambda, URL, table (including demo counter data), log group and alarms. It leaves the bootstrap roles and versioned state bucket for future reproductions. A separate reviewed procedure is required to remove that bucket and its versions after service cleanup/state backup; do not remove state before its managed resources.
+Destroy applies only the reviewed service plan. Cleanup has a separate deletion-only gate that refuses foreign names/tags, creates, updates, IAM changes and more than the six known service resources. Low credit balances and unrelated capacity do not prevent this cleanup path; account and exact-plan checks still apply. It removes the service's Lambda, URL, table (including demo counter data), log group and alarms. It leaves the bootstrap roles and versioned state bucket for future reproductions. A separate reviewed procedure is required to remove that bucket and its versions after service cleanup/state backup; do not remove state before its managed resources.
 
 ## Verification and honest limits
 
@@ -78,3 +80,9 @@ Destroy applies only the reviewed service plan. It removes the service's Lambda,
 Lambda, DynamoDB provisioned capacity, S3 storage/requests/versions and CloudWatch are metered. This small, short-lived demo consumes credits and makes no zero-resource-cost guarantee. No NAT, load balancer, EC2, EKS or customer-managed KMS key is created. Local status queries show credits and usage counts; they are not budget alerts or a hard spend ceiling.
 
 Sources: [managed project policies](https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html), [CLI credential configuration](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html), [S3 state locking](https://opentofu.org/docs/language/settings/backends/s3/), [Lambda URL authorization](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+
+## Refresh behavior found during the live drill
+
+The first recovery plan correctly stopped when the policy did not recognize the provider's refreshed DynamoDB encryption value. Provider 6.73.0 represents default AWS-owned encryption as a known empty `server_side_encryption` list after refresh. The gate now accepts that exact known representation or explicit `enabled=false` with no KMS key ARN. Missing/unknown values and AWS-managed/customer-managed KMS configurations still fail the tests. The table remains encrypted; this fix changes interpretation of provider state, not AWS encryption settings.
+
+References: [DynamoDB encryption defaults](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/EncryptionAtRest.html), [pinned provider implementation](https://github.com/hashicorp/terraform-provider-aws/blob/v6.73.0/internal/service/dynamodb/table.go).

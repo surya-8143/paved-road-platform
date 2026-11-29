@@ -121,3 +121,21 @@ class PlanPolicy(unittest.TestCase):
         for change in plan["plan"]["resource_changes"]:
             change["change"]["actions"] = ["delete"]
         self.decide(plan, True)
+
+    def test_refreshed_aws_owned_encryption_is_allowed(self):
+        plan=baseline()
+        table=plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"][1]
+        table["values"]["server_side_encryption"]=[]
+        plan["plan"]["resource_changes"][1]["change"]["actions"]=["no-op"]
+        self.decide(plan,True)
+
+    def test_missing_unknown_and_kms_encryption_are_not_default_encryption(self):
+        for value in (None,[{"enabled":True}],[{"enabled":False,"kms_key_arn":"arn:aws:kms:ap-southeast-2:123456789012:key/fixture"}]):
+            plan=baseline()
+            table=plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"][1]
+            table["values"]["server_side_encryption"]=value
+            self.decide(plan,False,"DynamoDB configuration")
+        plan=baseline()
+        plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"][1]["values"]["server_side_encryption"]=[]
+        plan["plan"]["resource_changes"][1]["change"]["after_unknown"]["server_side_encryption"]=True
+        self.decide(plan,False,"remains unknown")

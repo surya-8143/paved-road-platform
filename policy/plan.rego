@@ -116,8 +116,18 @@ valid_table(r) if {
 	r.values.hash_key == "pk"
 	count(object.get(r.values, "global_secondary_index", [])) == 0
 	count(object.get(r.values, "replica", [])) == 0
-	r.values.server_side_encryption[0].enabled == false
+	aws_owned_encryption(r)
 	r.values.point_in_time_recovery[0].enabled == false
+}
+
+# Provider 6.73.0 flattens AWS-owned encryption to [] after refresh.
+# This is a known default-encryption representation, not missing/unknown data.
+aws_owned_encryption(r) if r.values.server_side_encryption == []
+
+aws_owned_encryption(r) if {
+	count(r.values.server_side_encryption) == 1
+	r.values.server_side_encryption[0].enabled == false
+	object.get(r.values.server_side_encryption[0], "kms_key_arn", null) in {null, ""}
 }
 
 deny contains sprintf("Unsafe or unknown DynamoDB configuration: %s", [r.address]) if {

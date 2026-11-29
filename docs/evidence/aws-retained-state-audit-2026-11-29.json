@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-29T18:19:59.4806262+00:00",
+  "demo_log_groups": [],
+  "current_service_state_resources": 0,
+  "state_encryption": "AES256",
+  "state_bucket_retained": true,
+  "retained_runtime_roles": [
+    "demo-runtime",
+    "template-runtime"
+  ],
+  "retained_object_versions": 12,
+  "retained_delete_markers": 8,
+  "retained_version_bytes": 30424.0,
+  "current_lock_objects": 0,
+  "passed": true
+}

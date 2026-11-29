@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cloud_contract import isolated_environment, require_free_plan, sha256, validate_saved_plan, validate_plan_package
+from cloud_contract import isolated_environment, require_free_plan, sha256, validate_saved_plan, validate_plan_package, validate_destroy_plan
 from check_plan import offline_envelope
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,12 +137,12 @@ def policy_check(plan, context, work, account, region, service):
     run(["conftest", "test", str(work/"envelope.json"), "--policy", str(ROOT/"policy"), "--data", str(ROOT/"policy/guardrails.json")])
 
 
-def verify_release(directory, service):
+def verify_release(directory, service, lambda_only=False):
     config = json.loads((ROOT/"deploy/releases.json").read_text())
     release = config["services"][service]
     no_credentials = {k:v for k,v in os.environ.items() if not k.startswith("AWS_")}
     run([sys.executable, str(ROOT/"scripts/verify_release.py"), str(directory), "--repository", release["repository"],
-         "--commit", release["commit"], "--workflow-sha", config["workflow_sha"]], env=no_credentials)
+         "--commit", release["commit"], "--workflow-sha", config["workflow_sha"], *(["--lambda-only"] if lambda_only else [])], env=no_credentials)
     return json.loads((directory/"release.json").read_text())
 
 
@@ -213,9 +213,42 @@ def smoke(session, service, region, release, destination):
     print(json.dumps(evidence))
 
 
+def drift_probe(session, service, destination):
+    """Pause only this demo and prove the concurrency brake before planned repair."""
+    from botocore.exceptions import ClientError
+    lamb = session.client("lambda")
+    name = f"paved-{service}"
+    config = lamb.get_function_configuration(FunctionName=name)
+    tags = lamb.list_tags(Resource=config["FunctionArn"])["Tags"]
+    if tags.get("Project") != "paved-road" or tags.get("Service") != service:
+        raise ValueError("Refusing drift probe on an unowned function")
+    original = lamb.get_function_concurrency(FunctionName=name).get("ReservedConcurrentExecutions")
+    if original != 2:
+        raise ValueError("Drift probe must start from the reviewed concurrency of two")
+    try:
+        lamb.put_function_concurrency(FunctionName=name,ReservedConcurrentExecutions=0)
+        if lamb.get_function_concurrency(FunctionName=name)["ReservedConcurrentExecutions"] != 0:
+            raise ValueError("Concurrency pause was not applied")
+        try:
+            lamb.invoke(FunctionName=name,Payload=b"{}")
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "TooManyRequestsException":
+                raise
+        else:
+            raise ValueError("An invocation was accepted with zero concurrency")
+    except Exception:
+        lamb.put_function_concurrency(FunctionName=name,ReservedConcurrentExecutions=original)
+        raise
+    evidence = {"at":timestamp(),"service":service,"before":original,"injected":0,
+                "invoke_error":"TooManyRequestsException","passed":True,
+                "next_step":"Create a fresh plan and apply it to restore concurrency to two"}
+    write_json(destination,evidence)
+    print(json.dumps(evidence))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["bootstrap-plan","bootstrap-apply","plan","apply","destroy-plan","destroy","status","smoke"])
+    parser.add_argument("action", choices=["bootstrap-plan","bootstrap-apply","plan","apply","destroy-plan","destroy","status","smoke","drift-probe"])
     parser.add_argument("--account-id", required=True)
     parser.add_argument("--region", choices=["ap-southeast-2"], default="ap-southeast-2")
     parser.add_argument("--service", choices=["demo","template"], default="demo")
@@ -256,10 +289,10 @@ def main():
     os.chmod(base, 0o700)
     with operator_lock:
         plan_state = session.client("freetier",region_name="us-east-1").get_account_plan_state()
-        require_free_plan(plan_state, args.account_id)
+        require_free_plan(plan_state, args.account_id, provisioning=args.action not in {"destroy-plan","destroy","status"})
         plan_state.pop("ResponseMetadata", None)
         write_json(base/"account-plan.json", plan_state)
-        print(f"Verified account {args.account_id}: active FREE plan; credits USD {plan_state['accountPlanRemainingCredits']['amount']}", flush=True)
+        print(f"Verified account {args.account_id}: {plan_state['accountPlanType']} / {plan_state['accountPlanStatus']}; credits {plan_state.get('accountPlanRemainingCredits')}", flush=True)
         bucket = f"paved-road-state-{args.account_id}-{args.region}"
         if args.action == "status":
             context = inventory(session,args.account_id,args.region,{},args.service)
@@ -270,8 +303,11 @@ def main():
         source = base/("bootstrap" if bootstrap else args.service)
         work = source/("bootstrap" if bootstrap else "deploy/service")
         work.mkdir(parents=True,exist_ok=True)
+        if args.action == "drift-probe":
+            drift_probe(session,args.service,source/"drift-probe.json")
+            return
         if args.action == "smoke":
-            release = verify_release(source/"release",args.service)
+            release = verify_release(source/"release",args.service,lambda_only=True)
             smoke(session,args.service,args.region,release,source/"smoke.json")
             return
         creating_plan = args.action in {"bootstrap-plan","plan","destroy-plan"}
@@ -306,6 +342,8 @@ def main():
             write_json(work/"saved-plan.json",plan)
             if bootstrap:
                 bootstrap_check(plan)
+            elif args.action == "destroy-plan":
+                validate_destroy_plan(plan,args.service,args.account_id,args.region)
             else:
                 if args.action == "plan":
                     validate_plan_package(plan,source/"release/lambda/lambda.zip")
@@ -335,8 +373,11 @@ def main():
             if args.action == "apply":
                 verify_release(source/"release",args.service)
                 validate_plan_package(plan,source/"release/lambda/lambda.zip")
-            context = inventory(session,args.account_id,args.region,plan,args.service)
-            policy_check(plan,context,work,args.account_id,args.region,args.service)
+            if args.action == "destroy":
+                validate_destroy_plan(plan,args.service,args.account_id,args.region)
+            else:
+                context = inventory(session,args.account_id,args.region,plan,args.service)
+                policy_check(plan,context,work,args.account_id,args.region,args.service)
         # Recheck hash after verification and inventory. Apply this binary only.
         validate_saved_plan(meta,work/"saved.tfplan",args.plan_sha256,args.account_id,args.region,source_digest())
         run(["tofu","apply","-input=false","-lock-timeout=60s","saved.tfplan"],cwd=work)

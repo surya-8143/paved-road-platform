@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-21T01:37:04.401015+00:00",
+  "plan_sha256": "fdaa7cc10c9a741c7ff68d18cd47ac28e29ab3e693e7b035f4ec8f390f4a1cf9",
+  "region": "ap-southeast-2",
+  "action": "apply",
+  "source_sha256": "d1b0a8ca4111cad428f43c7b24a6ef70a11c5f4a66eb6677c9d612a856904c68",
+  "passed": true,
+  "service": "demo",
+  "created": 6,
+  "lambda_sha256": "7fb797e3eb70d7b40a4bde8e40ef5687ce4f99194f63eab72cca65b5240684e7"
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-26T02:35:02.5307041+00:00",
+  "metric": "AWS/Lambda Throttles",
+  "datapoints": [
+    {
+      "Timestamp": "2026-11-26T08:01:00+05:30",
+      "Sum": 4.0,
+      "Unit": "Count"
+    }
+  ],
+  "alarms": [
+    {
+      "name": "paved-demo-errors",
+      "state": "OK",
+      "reason": "Threshold Crossed: no datapoints were received for 1 period and 1 missing datapoint was treated as [NonBreaching].",
+      "actions": []
+    },
+    {
+      "name": "paved-demo-throttles",
+      "state": "ALARM",
+      "reason": "Threshold Crossed: 1 datapoint [4.0 (26/11/26 02:27:00)] was greater than or equal to the threshold (1.0).",
+      "actions": []
+    }
+  ],
+  "notification_targets_configured": false
+}

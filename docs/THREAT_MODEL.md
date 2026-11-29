@@ -4,7 +4,7 @@ Scope: a student portfolio platform on public GitHub and a disposable local kind
 
 ## Assets and trusted actors
 
-Protected assets are released executable bytes, source/workflow identity, deployment manifests, cluster admission configuration and future AWS state/credentials. The repository owner, platform workflow maintainers, GitHub Actions infrastructure, Docker/WSL host administrator and cluster administrator are trusted. A compromised host or administrator can alter controls. Public source, logs and transparency records are intentionally visible; credentials and infrastructure state are not.
+Protected assets are released executable bytes, source/workflow identity, deployment manifests, cluster admission configuration and AWS state/credentials. The repository owner, platform workflow maintainers, GitHub Actions infrastructure, Docker/WSL host administrator and cluster administrator are trusted. A compromised host or administrator can alter controls. Public source, logs and transparency records are intentionally visible; credentials and infrastructure state are not.
 
 ## Build and release
 
@@ -36,11 +36,21 @@ No SLSA certification, malware-free guarantee or continuous vulnerability rescan
 
 The default kind CNI does not enforce NetworkPolicy. The application has no configured ingress/TLS/authentication for local HTTP; access is through a loopback port forward. It is a demonstration service. The memory counter is not durable or shared and is not suitable for billing. Runtime admission is not a substitute for RBAC, patching or network controls.
 
-## AWS work still required
+## Selected AWS Free Plan profile
 
-No AWS workload exists from this project yet. Account compatibility, OIDC trust, role permission boundaries, state-backend controls, account inventory, live deploy/teardown and usage evidence are unfinished acceptance work. The offline plan policy limits approved resource shapes and counts; it cannot prove account-wide cost or enforce a hard spending cap. Reserved concurrency, quotas, DynamoDB capacity and log retention reduce particular risks but do not guarantee zero charges.
+The private/versioned state bucket and two Lambda-only runtime roles have been created in the personal Free Plan account. The roles have narrow permission boundaries. Five IAM simulations confirm the demo role allows its counter key and denies another key, the other service table, table deletion and IAM administration. Simulations are not actual role assumptions; live service behavior is recorded separately in the acceptance evidence.
 
-Do not put long-lived administrator keys into GitHub to work around the managed account's IAM restriction. Inspect the exact college lab capabilities or obtain an explicitly authorized compatible account configuration. Upgrading an account is a separate user decision, not a setup script action.
+| Threat | Implemented control | Residual risk |
+| --- | --- | --- |
+| Deployment uses the wrong account or Paid Plan | STS identity and FREE/ACTIVE checks before operations; provider allowed-account list | A trusted operator can bypass the local runner |
+| Credentials leak through Git or long-lived CI secrets | Local credential-process refresh; no secrets in its configuration, command arguments or repository | The CLI cache and process memory remain sensitive to host compromise |
+| Review and apply use different infrastructure or bytes | Recent binary plan digest, source fingerprint and exact signed ZIP hash/path binding | A malicious local administrator can replace the tools and checks |
+| Missing inventory hides existing usage | Full regional pagination, fail on denied/unknown capacity, include unmanaged resources and indexes | Concurrent external changes and other regions are not locked or bounded |
+| Application gains broad IAM access | Lambda-only role trust, matching narrow inline policy and permissions boundary | A compromised function can repeatedly perform allowed operations |
+| Anonymous invocation consumes resources | Function URL remains AWS_IAM; live 403/authorized smoke check required | Authorized callers can still consume concurrency and credits |
+| State is public or overwritten accidentally | Public access blocks, AES256, TLS-only policy, versioning and S3 lock | Trusted owner can change controls; backups/recovery still need operational care |
+
+No account upgrade or OIDC-provider setup occurs. The original automated GitHub-to-AWS federation path is unexecuted. The local runner uses a broad owner session; it must not be described as a restricted cloud deployment identity. Free Plan credit checks and capacity policies are not billing guarantees. Explicit service teardown removes demo data/logs but intentionally retains protected bootstrap state and IAM resources.
 
 ## Incident handling
 
