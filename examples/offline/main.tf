@@ -19,6 +19,7 @@ provider "aws" {
 }
 module "service" {
   source             = "../../modules/serverless-service"
+  public_url         = true
   service_name       = "offline-demo"
   execution_role_arn = "arn:aws:iam::123456789012:role/paved-road/offline-demo-runtime"
   lambda_zip         = "../../modules/serverless-service/tests/fixture.zip"
