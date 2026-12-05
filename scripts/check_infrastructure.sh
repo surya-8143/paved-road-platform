@@ -28,5 +28,8 @@ tofu -chdir=bootstrap validate
 tofu -chdir=bootstrap test -json -verbose > build/bootstrap-tests.jsonl
 python3 scripts/check_bootstrap.py build/bootstrap-tests.jsonl
 
+tofu -chdir=bootstrap/alerts init -backend=false -input=false -lockfile=readonly
+tofu -chdir=bootstrap/alerts validate
+
 tofu -chdir=deploy/service init -backend=false -input=false -lockfile=readonly
 tofu -chdir=deploy/service validate

@@ -19,12 +19,17 @@ variable "service_name" {
   }
 }
 variable "lambda_zip" { type = string }
+variable "notification_topic_arn" {
+  type    = string
+  default = ""
+}
 module "service" {
-  source               = "../../modules/serverless-service"
-  service_name         = var.service_name
-  execution_role_arn   = "arn:aws:iam::${var.account_id}:role/paved-road/${var.service_name}-runtime"
-  lambda_zip           = var.lambda_zip
-  public_url           = false
-  reserved_concurrency = 2
+  source                 = "../../modules/serverless-service"
+  service_name           = var.service_name
+  execution_role_arn     = "arn:aws:iam::${var.account_id}:role/paved-road/${var.service_name}-runtime"
+  lambda_zip             = var.lambda_zip
+  public_url             = false
+  reserved_concurrency   = 2
+  notification_topic_arn = var.notification_topic_arn
 }
 output "service" { value = module.service }

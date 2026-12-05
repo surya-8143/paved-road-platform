@@ -43,10 +43,10 @@ Replace `<account>` with the verified personal account ID. Run from the platform
 
 Review the plan before passing its digest. The runner refuses a different account, region, configuration fingerprint, binary digest, operation, or plan older than 15 minutes. It checks that the account remains FREE/ACTIVE, has at least USD 20 credit headroom, and expires more than one day ahead. Credits/usage reporting can lag; this check is not a billing cap.
 
-Download the retained signed archive from the relevant `v0.1.0-supply-chain` GitHub prerelease and extract it into a local directory. The release selection is fixed by repository, source commit and signing workflow SHA in `deploy/releases.json`. For the demo:
+Download the retained signed archive from the [demo operations release](https://github.com/surya-8143/paved-road-demo-service/releases/tag/v0.2.0-operations) or [template operations release](https://github.com/surya-8143/paved-road-template/releases/tag/v0.2.0-operations) and extract it into a local directory. The release selection is fixed by repository, source commit and signing workflow SHA in `deploy/releases.json`. For the demo:
 
 ```powershell
-.\scripts\Invoke-FreePlan.ps1 -Action plan -AccountId <account> -Service demo -ReleaseDirectory D:\CLOUD\.local\evidence\demo-admission-release
+.\scripts\Invoke-FreePlan.ps1 -Action plan -AccountId <account> -Service demo -ReleaseDirectory D:\CLOUD\.local\releases\observed-demo
 .\scripts\Invoke-FreePlan.ps1 -Action apply -AccountId <account> -Service demo -PlanSha256 <printed-plan-hash>
 .\scripts\Invoke-FreePlan.ps1 -Action smoke -AccountId <account> -Service demo
 ```

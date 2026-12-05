@@ -1,0 +1,321 @@
+{
+  "captured_utc": "2026-12-04T09:52:01.056007+00:00",
+  "chapters": [
+    {
+      "title": "What a developer inherits",
+      "command": "git show HEAD:.github/workflows/ci.yml | tail -n 8",
+      "directory": "../paved-road-demo-service",
+      "narration": "The generated service calls the same release workflow as the template. The full revision makes a platform update an explicit change that a reviewer can inspect. On a pull request the pipeline runs tests and checks the build. A merge to main allows separate jobs to publish the artifacts that passed. The platform, template and generated consumer are three public repositories. Start with the consumer when tracing a change from application code to a release.",
+      "output": [
+        [
+          0.315,
+          "  packages: write"
+        ],
+        [
+          0.315,
+          "  id-token: write"
+        ],
+        [
+          0.315,
+          "concurrency:"
+        ],
+        [
+          0.315,
+          "  group: service-${{ github.ref }}"
+        ],
+        [
+          0.315,
+          "  cancel-in-progress: true"
+        ],
+        [
+          0.315,
+          "jobs:"
+        ],
+        [
+          0.315,
+          "  supply-chain:"
+        ],
+        [
+          0.315,
+          "    uses: surya-8143/paved-road-platform/.github/workflows/build-scan-sign.yml@ae9fce4325796a513e52492e0bf4850948108b6a"
+        ]
+      ]
+    },
+    {
+      "title": "Exercise the application",
+      "command": "\"$DEMO_PYTHON\" -m pytest -q --disable-warnings tests/test_integration.py tests/test_observability.py",
+      "directory": "../paved-road-template",
+      "narration": "These checks run during the recording. The integration test sends a Lambda Function URL event through Mangum into FastAPI. Two writes persist in an emulated DynamoDB table. Deleting the table then exercises the failure response. The logging test sends a request containing a private name, query and header and checks that none enters the event. The application records the route template, duration, status and a generated request identifier. That lets an operator investigate errors without collecting these inputs.",
+      "output": [
+        [
+          4.412,
+          "...                                                                      [100%]"
+        ],
+        [
+          4.413,
+          "3 passed, 1 warning in 3.60s"
+        ]
+      ]
+    },
+    {
+      "title": "Review the artifact",
+      "command": "jq '{commit,lambda_sha256,architectures:[.architectures[].architecture]}' ../.local/releases/observed-demo/release.json",
+      "directory": ".",
+      "narration": "This is the downloaded release manifest. The ZIP and the container have different dependency trees, so the workflow scans them separately. Both container architectures are built on native runners. The publication job receives the image bytes that passed scanning. The signed manifest binds the ZIP digest to the source commit. The verifier checks the signing identity, software bills of materials and the two children of the signed image index before an operator can apply a cloud plan.",
+      "output": [
+        [
+          0.022,
+          "{"
+        ],
+        [
+          0.022,
+          "  \"commit\": \"3ac8a84a4e647d81ea9c2b87a97e229ed99e9c18\","
+        ],
+        [
+          0.022,
+          "  \"lambda_sha256\": \"5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0\","
+        ],
+        [
+          0.022,
+          "  \"architectures\": ["
+        ],
+        [
+          0.022,
+          "    \"amd64\","
+        ],
+        [
+          0.022,
+          "    \"arm64\""
+        ],
+        [
+          0.022,
+          "  ]"
+        ],
+        [
+          0.022,
+          "}"
+        ]
+      ]
+    },
+    {
+      "title": "Reject a costly change",
+      "command": "python3 -m unittest discover -s tests -p test_plan_policy.py -v 2>&1 | sed -n '/test_unapproved_resource_type/p; /test_oversized_lambda/p; /test_unknown_limits/p; /Ran /p; /^OK$/p'",
+      "directory": ".",
+      "narration": "The policy evaluates the planned infrastructure, including resources already present and the temporary peak when one resource replaces another. These regression tests present a network gateway, excess function memory and unknown values to the evaluator. An expected rejection passes the corresponding test. Before a real deployment the runner also reads regional inventory, checks the package hash again and applies the reviewed binary plan. That second check catches changes between review and deployment.",
+      "output": [
+        [
+          2.665,
+          "test_oversized_lambda_preserves_change_actions (test_plan_policy.PlanPolicy.test_oversized_lambda_preserves_change_actions) ... ok"
+        ],
+        [
+          2.665,
+          "test_unapproved_resource_type (test_plan_policy.PlanPolicy.test_unapproved_resource_type) ... ok"
+        ],
+        [
+          2.665,
+          "test_unknown_limits_and_missing_tags_fail_closed (test_plan_policy.PlanPolicy.test_unknown_limits_and_missing_tags_fail_closed) ... ok"
+        ],
+        [
+          2.665,
+          "Ran 14 tests in 2.446s"
+        ],
+        [
+          2.665,
+          "OK"
+        ]
+      ]
+    },
+    {
+      "title": "Observe GitOps reconciliation",
+      "command": "kubectl --kubeconfig \"$HOME/.kube/paved-road.yaml\" --context kind-paved-road -n argocd get application paved-road-demo -o custom-columns=APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status && jq '[.checks[]|select(.case==\"argocd-self-heal\")|{case,seconds,restored_replicas}]' docs/evidence/recovery-recreated-2026-11-20.json",
+      "directory": ".",
+      "narration": "The first line queries the local cluster during recording. The second reads a saved recovery drill. Argo CD reconciled a manual replica change back to the declared value. Admission checks separately exercised a signed image, an unsigned image and an image signed by the wrong workflow. A real outage revealed that scaling the admission controller to zero removed its webhooks. A Kubernetes admission policy now guards that operation. This is a single-node cluster sized for the development laptop.",
+      "output": [
+        [
+          0.396,
+          "APP               SYNC     HEALTH"
+        ],
+        [
+          0.396,
+          "paved-road-demo   Synced   Healthy"
+        ],
+        [
+          0.409,
+          "["
+        ],
+        [
+          0.409,
+          "  {"
+        ],
+        [
+          0.409,
+          "    \"case\": \"argocd-self-heal\","
+        ],
+        [
+          0.409,
+          "    \"seconds\": 3.359,"
+        ],
+        [
+          0.409,
+          "    \"restored_replicas\": 1"
+        ],
+        [
+          0.409,
+          "  }"
+        ],
+        [
+          0.409,
+          "]"
+        ]
+      ]
+    },
+    {
+      "title": "Verify the AWS request path",
+      "command": "jq '{at,unauthenticated_status,counter_values,dynamodb_consistent_read,url_authentication}' docs/evidence/aws-demo-smoke-2026-11-29.json",
+      "directory": ".",
+      "narration": "Here the terminal reads a dated AWS smoke result. An anonymous request received a forbidden response. A signed caller reached the same service and incremented the counter twice. A strongly consistent database read returned the second value. The runtime role can update its own counter key. The operator deploys using temporary credentials because the managed personal account restricts creation of an identity provider. Live federation from GitHub would require an account that permits that setup.",
+      "output": [
+        [
+          0.012,
+          "{"
+        ],
+        [
+          0.012,
+          "  \"at\": \"2026-11-29T18:15:10.669280+00:00\","
+        ],
+        [
+          0.012,
+          "  \"unauthenticated_status\": 403,"
+        ],
+        [
+          0.012,
+          "  \"counter_values\": ["
+        ],
+        [
+          0.012,
+          "    3,"
+        ],
+        [
+          0.012,
+          "    4"
+        ],
+        [
+          0.012,
+          "  ],"
+        ],
+        [
+          0.012,
+          "  \"dynamodb_consistent_read\": 4,"
+        ],
+        [
+          0.012,
+          "  \"url_authentication\": \"AWS_IAM\""
+        ],
+        [
+          0.012,
+          "}"
+        ]
+      ]
+    },
+    {
+      "title": "Inspect operations and cleanup",
+      "command": "jq '{confirmed_email_subscriptions,pending_subscriptions,budget_limit}' docs/evidence/aws-alerts-2026-11-30.json && jq '{resources_destroyed,bootstrap_retained}' docs/evidence/aws-demo-cleanup-2026-11-29.json",
+      "directory": ".",
+      "narration": "These two files describe different events and are labelled by date. AWS confirmed an email subscription and a one dollar monthly budget. The earlier service teardown removed six workload resources, including the table and logs. The private state bucket and bounded runtime roles were retained for another run. For operations, the project checks usage and drift through a local audit. The SLO report counts HTTP failures. A short demonstration produces insufficient data for a thirty day reliability claim.",
+      "output": [
+        [
+          0.015,
+          "{"
+        ],
+        [
+          0.015,
+          "  \"confirmed_email_subscriptions\": 1,"
+        ],
+        [
+          0.015,
+          "  \"pending_subscriptions\": 0,"
+        ],
+        [
+          0.015,
+          "  \"budget_limit\": {"
+        ],
+        [
+          0.015,
+          "    \"Amount\": \"1.0\","
+        ],
+        [
+          0.015,
+          "    \"Unit\": \"USD\""
+        ],
+        [
+          0.015,
+          "  }"
+        ],
+        [
+          0.015,
+          "}"
+        ],
+        [
+          0.024,
+          "{"
+        ],
+        [
+          0.024,
+          "  \"resources_destroyed\": 6,"
+        ],
+        [
+          0.024,
+          "  \"bootstrap_retained\": true"
+        ],
+        [
+          0.024,
+          "}"
+        ]
+      ]
+    },
+    {
+      "title": "Measure onboarding",
+      "command": "jq '{seconds:[.trials[].seconds_to_verified_local_run],median_seconds,existing_running_containers_preserved}' docs/evidence/local-onboarding-2026-12-04.json",
+      "directory": ".",
+      "narration": "Each trial created a new service folder, built a container and exercised the HTTP endpoints. The first build took longer to obtain its dependencies. The next two reused the Docker cache. The benchmark ends at the first successful local smoke test. A new cloud service also needs repository registration, bounded permissions and a verified release. The project acceptance record links the underlying evidence so a reviewer can reproduce a particular check and see exactly what was measured.",
+      "output": [
+        [
+          0.013,
+          "{"
+        ],
+        [
+          0.013,
+          "  \"seconds\": ["
+        ],
+        [
+          0.013,
+          "    107.95,"
+        ],
+        [
+          0.013,
+          "    7.558,"
+        ],
+        [
+          0.013,
+          "    7.13"
+        ],
+        [
+          0.013,
+          "  ],"
+        ],
+        [
+          0.013,
+          "  \"median_seconds\": 7.558,"
+        ],
+        [
+          0.013,
+          "  \"existing_running_containers_preserved\": true"
+        ],
+        [
+          0.013,
+          "}"
+        ]
+      ]
+    }
+  ]
+}

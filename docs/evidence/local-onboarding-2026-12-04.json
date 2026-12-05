@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-04T09:47:42.606084+00:00",
+  "scope": "local scaffold + Docker build + HTTP smoke; not GitHub CI or AWS onboarding",
+  "cache": "existing Docker layer/package cache allowed; three fresh source directories",
+  "trials": [
+    {
+      "trial": 1,
+      "seconds_to_verified_local_run": 107.95,
+      "passed": true
+    },
+    {
+      "trial": 2,
+      "seconds_to_verified_local_run": 7.558,
+      "passed": true
+    },
+    {
+      "trial": 3,
+      "seconds_to_verified_local_run": 7.13,
+      "passed": true
+    }
+  ],
+  "median_seconds": 7.558,
+  "existing_running_containers_preserved": true,
+  "template_commit": "ce8dfb70cc01f88d6f3c2ef82015a4015bad0588",
+  "passed": true
+}

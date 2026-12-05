@@ -35,3 +35,13 @@ variable "reserved_concurrency" {
     error_message = "Only 0 (stop), 1 or 2 reserved executions are allowed."
   }
 }
+
+variable "notification_topic_arn" {
+  type        = string
+  default     = ""
+  description = "Optional pre-provisioned project alert topic; the online policy verifies account and region."
+  validation {
+    condition     = var.notification_topic_arn == "" || can(regex("^arn:aws:sns:[a-z0-9-]+:[0-9]{12}:paved-road-alerts$", var.notification_topic_arn))
+    error_message = "Only the dedicated project notification topic is accepted."
+  }
+}

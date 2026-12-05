@@ -1,5 +1,6 @@
 """Exercise policy decisions against a complete representative plan, not change-only snippets."""
 import copy
+from datetime import datetime, timezone
 import json
 import subprocess
 import tempfile
@@ -139,3 +140,14 @@ class PlanPolicy(unittest.TestCase):
         plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"][1]["values"]["server_side_encryption"]=[]
         plan["plan"]["resource_changes"][1]["change"]["after_unknown"]["server_side_encryption"]=True
         self.decide(plan,False,"remains unknown")
+
+    def test_alarm_targets_are_exactly_the_reviewed_account_region_and_topic(self):
+        env=baseline()
+        env["context"].update(mode="online",account_id="123456789012",region="ap-southeast-2",inventory_timestamp=datetime.now(timezone.utc).isoformat())
+        alarm=resource("aws_cloudwatch_metric_alarm","errors",{"namespace":"AWS/Lambda","metric_name":"Errors","period":300,"alarm_actions":["arn:aws:sns:ap-southeast-2:123456789012:paved-road-alerts"],"ok_actions":[],"insufficient_data_actions":[]})
+        env["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"].append(alarm)
+        env["plan"]["resource_changes"].append({"address":alarm["address"],"type":alarm["type"],"change":{"actions":["create"],"after":alarm["values"],"after_unknown":{}}})
+        self.decide(env,True)
+        for arn in ["arn:aws:sns:ap-southeast-2:999999999999:paved-road-alerts","arn:aws:sns:us-east-1:123456789012:paved-road-alerts","arn:aws:sns:ap-southeast-2:123456789012:foreign"]:
+            alarm["values"]["alarm_actions"]=[arn]
+            self.decide(env,False,"Unexpected alarm")

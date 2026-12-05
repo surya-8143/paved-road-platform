@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet('bootstrap-plan','bootstrap-apply','plan','apply','destroy-plan','destroy','status','smoke','drift-probe')]
+    [ValidateSet('bootstrap-plan','bootstrap-apply','plan','apply','destroy-plan','destroy','status','smoke','drift-probe','alerts-plan','alerts-apply','alerts-status','audit')]
     [string]$Action,
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9]{12}$')][string]$AccountId,
     [ValidateSet('ap-southeast-2')][string]$Region = 'ap-southeast-2',

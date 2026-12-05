@@ -42,6 +42,7 @@ def run(command, cwd=None, capture=False, env=None):
 def source_files():
     paths = list((ROOT / "bootstrap").glob("*.tf")) + list((ROOT / "deploy/service").glob("*.tf"))
     paths += list((ROOT / "modules/serverless-service").glob("*.tf"))
+    paths += list((ROOT / "bootstrap/alerts").glob("*.tf")) + [ROOT / "scripts/alerts.py", ROOT / "scripts/cloud_audit.py"]
     paths += list((ROOT / "policy").glob("*"))
     paths += [ROOT / "bootstrap/.terraform.lock.hcl", ROOT / "deploy/service/.terraform.lock.hcl",
               ROOT / "deploy/releases.json", ROOT / "scripts/check_plan.py", ROOT / "scripts/cloud_contract.py",
@@ -213,6 +214,21 @@ def smoke(session, service, region, release, destination):
     print(json.dumps(evidence))
 
 
+
+def finish_apply(session, service, region, release, source, result):
+    """A successful infrastructure apply is not a successful deployment until smoke passes."""
+    result.update(passed=False, infrastructure_applied=True, smoke_status="pending")
+    write_json(source/"apply.json", result)
+    try:
+        smoke(session, service, region, release, source/"smoke.json")
+    except Exception as error:
+        result.update(smoke_status="failed", failure_type=type(error).__name__)
+        write_json(source/"apply.json", result)
+        raise
+    result.update(passed=True, smoke_status="passed")
+    write_json(source/"apply.json", result)
+
+
 def drift_probe(session, service, destination):
     """Pause only this demo and prove the concurrency brake before planned repair."""
     from botocore.exceptions import ClientError
@@ -248,7 +264,7 @@ def drift_probe(session, service, destination):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["bootstrap-plan","bootstrap-apply","plan","apply","destroy-plan","destroy","status","smoke","drift-probe"])
+    parser.add_argument("action", choices=["bootstrap-plan","bootstrap-apply","plan","apply","destroy-plan","destroy","status","smoke","drift-probe","alerts-plan","alerts-apply","alerts-status","audit"])
     parser.add_argument("--account-id", required=True)
     parser.add_argument("--region", choices=["ap-southeast-2"], default="ap-southeast-2")
     parser.add_argument("--service", choices=["demo","template"], default="demo")
@@ -256,6 +272,7 @@ def main():
     parser.add_argument("--profile", required=True)
     parser.add_argument("--plan-sha256")
     parser.add_argument("--release-directory", type=Path)
+    parser.add_argument("--alert-email-file", type=Path)
     args = parser.parse_args()
     if len(args.account_id) != 12 or not args.account_id.isdigit():
         raise ValueError("Expected 12-digit account ID")
@@ -289,7 +306,7 @@ def main():
     os.chmod(base, 0o700)
     with operator_lock:
         plan_state = session.client("freetier",region_name="us-east-1").get_account_plan_state()
-        require_free_plan(plan_state, args.account_id, provisioning=args.action not in {"destroy-plan","destroy","status"})
+        require_free_plan(plan_state, args.account_id, provisioning=args.action not in {"destroy-plan","destroy","status","alerts-status","audit"})
         plan_state.pop("ResponseMetadata", None)
         write_json(base/"account-plan.json", plan_state)
         print(f"Verified account {args.account_id}: {plan_state['accountPlanType']} / {plan_state['accountPlanStatus']}; credits {plan_state.get('accountPlanRemainingCredits')}", flush=True)
@@ -298,6 +315,14 @@ def main():
             context = inventory(session,args.account_id,args.region,{},args.service)
             write_json(base/"inventory.json",context)
             print(json.dumps(context,indent=2))
+            return
+        if args.action == "audit":
+            import cloud_audit
+            cloud_audit.action(session,base,args,sys.modules[__name__],plan_state)
+            return
+        if args.action.startswith("alerts-"):
+            import alerts
+            alerts.action(session,base,args,sys.modules[__name__])
             return
         bootstrap = args.action.startswith("bootstrap-")
         source = base/("bootstrap" if bootstrap else args.service)
@@ -327,6 +352,13 @@ def main():
                     raise ValueError("Existing service release is needed for destroy planning")
                 variables = {"account_id":args.account_id,"region":args.region,"service_name":args.service,
                              "lambda_zip":str(source/"release/lambda/lambda.zip")}
+                if (base/"alerts/apply.json").exists():
+                    if args.action == "plan":
+                        import alerts
+                        notification = alerts.status(session,args.account_id,args.region)
+                        if notification["confirmed_email_subscriptions"] != 1 or notification["pending_subscriptions"]:
+                            raise ValueError("Confirm the project SNS email subscription before enabling service notifications")
+                    variables["notification_topic_arn"] = f"arn:aws:sns:{args.region}:{args.account_id}:paved-road-alerts"
                 backend = [f"-backend-config=bucket={bucket}",f"-backend-config=key=services/{args.service}/terraform.tfstate",
                            f"-backend-config=region={args.region}","-backend-config=encrypt=true","-backend-config=use_lockfile=true"]
             write_json(work/"input.auto.tfvars.json",variables)
@@ -381,12 +413,16 @@ def main():
         # Recheck hash after verification and inventory. Apply this binary only.
         validate_saved_plan(meta,work/"saved.tfplan",args.plan_sha256,args.account_id,args.region,source_digest())
         run(["tofu","apply","-input=false","-lock-timeout=60s","saved.tfplan"],cwd=work)
-        write_json(source/("destroy.json" if args.action == "destroy" else "apply.json"),
-                   {"at":timestamp(),"plan_sha256":args.plan_sha256,"account_id":args.account_id,"region":args.region,
-                    "action":args.action,"source_sha256":meta["source_sha256"],"passed":True})
+        result = {"at":timestamp(),"plan_sha256":args.plan_sha256,"account_id":args.account_id,"region":args.region,
+                  "action":args.action,"source_sha256":meta["source_sha256"],"passed":True}
+        if args.action == "apply":
+            release = json.loads((source/"release/release.json").read_text())
+            finish_apply(session,args.service,args.region,release,source,result)
+        else:
+            write_json(source/("destroy.json" if args.action == "destroy" else "apply.json"), result)
         if bootstrap:
             assert_state_bucket(session,bucket)
-        print("PASS: applied the exact reviewed saved plan")
+        print("PASS: exact reviewed plan applied" + (" and live smoke passed" if args.action == "apply" else ""))
 
 
 if __name__ == "__main__":
