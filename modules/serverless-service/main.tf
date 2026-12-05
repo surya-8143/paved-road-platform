@@ -71,7 +71,7 @@ resource "aws_lambda_function_url" "service" {
 }
 resource "aws_cloudwatch_metric_alarm" "errors" {
   alarm_name                = "${local.name}-errors"
-  alarm_description         = "Service Lambda errors; inspect CloudWatch. No email subscription is assumed."
+  alarm_description         = "Service Lambda errors; inspect CloudWatch. Notifications use the optional pre-provisioned project topic."
   namespace                 = "AWS/Lambda"
   metric_name               = "Errors"
   statistic                 = "Sum"
@@ -80,7 +80,7 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   evaluation_periods        = 1
   period                    = 300
   treat_missing_data        = "notBreaching"
-  alarm_actions             = []
+  alarm_actions             = var.notification_topic_arn == "" ? [] : [var.notification_topic_arn]
   ok_actions                = []
   insufficient_data_actions = []
   dimensions                = { FunctionName = aws_lambda_function.service.function_name }
@@ -88,7 +88,7 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
 }
 resource "aws_cloudwatch_metric_alarm" "throttles" {
   alarm_name                = "${local.name}-throttles"
-  alarm_description         = "Service Lambda throttling; alarm state has no configured notification target."
+  alarm_description         = "Service Lambda throttling; notifications use the optional project topic."
   namespace                 = "AWS/Lambda"
   metric_name               = "Throttles"
   statistic                 = "Sum"
@@ -97,7 +97,7 @@ resource "aws_cloudwatch_metric_alarm" "throttles" {
   evaluation_periods        = 1
   period                    = 300
   treat_missing_data        = "notBreaching"
-  alarm_actions             = []
+  alarm_actions             = var.notification_topic_arn == "" ? [] : [var.notification_topic_arn]
   ok_actions                = []
   insufficient_data_actions = []
   dimensions                = { FunctionName = aws_lambda_function.service.function_name }

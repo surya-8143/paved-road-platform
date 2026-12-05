@@ -23,6 +23,12 @@ Use the recorded evidence for historical results and the runbooks for a fresh de
 - A saved binary plan, source fingerprint and signed package hash bind review to deployment. Cleanup has its own deletion-only ownership checks.
 - Kubernetes self-healing is automated through Argo CD. AWS drift repair in this Free Plan profile is operator-driven.
 
+## Recorded walkthrough
+
+Watch the [five-minute video](demo/paved-road-demo.mp4). Each chapter shows captured command output.
+The voice reads a prepared narration. AWS results carry their original November dates. The
+[terminal session](demo/terminal-session.json) contains the commands, full output and narration.
+
 ## Claims that are not supported
 
-Do not claim production readiness, high availability, SLSA certification, zero resource cost, unrestricted Free Plan features, automated GitHub-to-AWS CD, account-wide budget enforcement, or that the default kind CNI enforces NetworkPolicy. No video recording is included; this walkthrough is a reproducible demonstration guide.
+Keep availability, cost and cloud identity claims within the boundaries in the [acceptance record](PROJECT_STATUS.md).

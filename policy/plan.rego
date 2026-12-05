@@ -150,7 +150,7 @@ valid_alarm(r) if {
 	r.values.namespace == "AWS/Lambda"
 	r.values.metric_name in {"Errors", "Throttles"}
 	r.values.period >= 60
-	empty_actions(object.get(r.values, "alarm_actions", []))
+	valid_alarm_actions(object.get(r.values, "alarm_actions", []))
 	empty_actions(object.get(r.values, "ok_actions", []))
 	empty_actions(object.get(r.values, "insufficient_data_actions", []))
 }
@@ -244,4 +244,12 @@ empty_actions(actions) if actions == null
 empty_actions(actions) if {
 	is_array(actions)
 	count(actions) == 0
+}
+
+valid_alarm_actions(actions) if empty_actions(actions)
+
+valid_alarm_actions(actions) if {
+	input.context.mode == "online"
+	regex.match("^[0-9]{12}$", input.context.account_id)
+	actions == [sprintf("arn:aws:sns:%s:%s:paved-road-alerts", [input.context.region, input.context.account_id])]
 }

@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T05:33:39.266648+00:00",
+  "topic_arn": "arn:aws:sns:ap-southeast-2:853611856718:paved-road-alerts",
+  "confirmed_email_subscriptions": 1,
+  "pending_subscriptions": 0,
+  "budget_name": "paved-road-monthly",
+  "budget_limit": {
+    "Amount": "1.0",
+    "Unit": "USD"
+  },
+  "budget_time_unit": "MONTHLY",
+  "delivery_receipt_verified": false
+}

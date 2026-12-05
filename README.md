@@ -2,7 +2,22 @@
 
 A small platform-engineering project for reproducible Python services, reviewed AWS serverless infrastructure, and local Kubernetes admission controls.
 
-**Status: the personal Free Plan deployment profile is implemented and live-tested.** Signed releases, offline/online infrastructure policy, local Argo CD/Kyverno, and AWS Lambda/DynamoDB have been exercised. The cloud tests verified authentication, persisted counter writes, concurrency throttling, CloudWatch alarms, drift repair and service teardown. The demo workloads have been removed; private state and bounded runtime roles remain for reproduction.
+**Start with the [five-minute narrated demo](docs/demo/paved-road-demo.mp4) or the [engineering write-up](docs/BUILDING_PAVED_ROAD.md).** The December release passed both architecture gates and ran on local Kubernetes. Six deliberately unsafe pull requests failed the hosted infrastructure policy. In November the preceding release ran on AWS Lambda and DynamoDB, recovered from controlled drift and was removed with a reviewed plan. See the [dated acceptance record](docs/PROJECT_STATUS.md).
+
+```mermaid
+flowchart LR
+    Template[Service template] --> Consumer[Generated service]
+    Consumer --> CI[Pinned GitHub Actions workflow]
+    CI --> Images[Signed container index]
+    CI --> ZIP[Signed Lambda ZIP]
+    Images --> Argo[Argo CD and Kyverno]
+    Argo --> Kind[Local Kubernetes]
+    ZIP --> Operator[Operator reviews exact OpenTofu plan]
+    Operator --> Lambda[AWS Lambda with IAM URL]
+    Lambda --> Table[DynamoDB]
+    Lambda --> Metrics[CloudWatch]
+    Metrics --> Alarm[SNS email topic]
+```
 
 GitHub-to-AWS OIDC is unavailable in this managed Free Plan account. Cloud deployment uses an explicitly reviewed local plan with automatically refreshed temporary credentials. No production-readiness or zero-resource-cost claim is made. See the [acceptance record](docs/PROJECT_STATUS.md) for evidence and limitations.
 

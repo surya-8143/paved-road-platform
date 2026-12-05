@@ -13,6 +13,8 @@ locals {
       "dynamodb:DescribeContinuousBackups", "dynamodb:UpdateContinuousBackups", "dynamodb:DescribeTimeToLive", "dynamodb:UpdateTimeToLive",
       "dynamodb:ListTagsOfResource", "dynamodb:TagResource", "dynamodb:UntagResource"
     ], Resource = "arn:aws:dynamodb:${var.region}:${var.account_id}:table/paved-${name}" },
+    { Sid = "ReadOwnSmokeCounter", Effect = "Allow", Action = ["dynamodb:GetItem"], Resource = "arn:aws:dynamodb:${var.region}:${var.account_id}:table/paved-${name}",
+    Condition = { "ForAllValues:StringEquals" = { "dynamodb:LeadingKeys" = ["hits"] } } },
     { Sid = "ServiceLogs", Effect = "Allow", Action = [
       "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy", "logs:ListTagsForResource",
       "logs:TagResource", "logs:UntagResource", "logs:ListTagsLogGroup", "logs:TagLogGroup", "logs:UntagLogGroup", "logs:DescribeLogStreams"
@@ -27,7 +29,7 @@ locals {
     { Sid = "InspectOwnRuntimeRole", Effect = "Allow", Action = ["iam:GetRole"], Resource = "arn:aws:iam::${var.account_id}:role/paved-road/${name}-runtime" },
     { Sid = "ListOwnStatePrefix", Effect = "Allow", Action = ["s3:ListBucket"], Resource = "arn:aws:s3:::${local.state_bucket}",
     Condition = { StringLike = { "s3:prefix" = ["services/${name}/*"] } } },
-    { Sid = "ReadStateBucket", Effect = "Allow", Action = ["s3:GetBucketLocation", "s3:GetBucketVersioning"], Resource = "arn:aws:s3:::${local.state_bucket}" },
+    { Sid = "ReadStateBucket", Effect = "Allow", Action = ["s3:GetBucketLocation", "s3:GetBucketVersioning", "s3:GetBucketPublicAccessBlock", "s3:GetEncryptionConfiguration"], Resource = "arn:aws:s3:::${local.state_bucket}" },
     { Sid = "OwnState", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "arn:aws:s3:::${local.state_bucket}/services/${name}/terraform.tfstate" },
     { Sid = "OwnLock", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = "arn:aws:s3:::${local.state_bucket}/services/${name}/terraform.tfstate.tflock" }
   ] }) }

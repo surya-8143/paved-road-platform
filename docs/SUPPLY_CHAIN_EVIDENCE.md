@@ -1,5 +1,11 @@
 # Supply-chain evidence
 
+## Operations release verified December 4, 2026
+
+The [demo CI](https://github.com/surya-8143/paved-road-demo-service/actions/runs/46360692998) and [template CI](https://github.com/surya-8143/paved-road-template/actions/runs/46360687720) produced the same Lambda SHA-256, `5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0`. Both downloaded bundles passed verification of the signed manifest, ZIP, SBOM, image index and both signed architecture images. The pins are in [deploy/releases.json](../deploy/releases.json).
+
+The [demo archive](https://github.com/surya-8143/paved-road-demo-service/releases/tag/v0.2.0-operations) and [template archive](https://github.com/surya-8143/paved-road-template/releases/tag/v0.2.0-operations) retain the verified bytes. Argo CD subsequently reconciled the demo digest and served real HTTP requests. [Cluster evidence](evidence/local-operations-2026-12-04.json)
+
 Checked on 2026-11-20 (Asia/Kolkata).
 
 ## Successful template release
