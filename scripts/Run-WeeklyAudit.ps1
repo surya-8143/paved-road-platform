@@ -19,7 +19,10 @@ try {
     foreach ($finding in $findings) {
         $title = "$finding - paved-$Service"
         $repo = 'surya-8143/paved-road-platform'
-        $open = & gh issue list --repo $repo --state open --search ('in:title "' + $title + '"') --limit 100 --json title
+        # Windows PowerShell 5.1 strips embedded quotes when forwarding native arguments.
+        # Search by words and match the full title against the returned JSON below.
+        $query = 'in:title ' + ($title -replace '[^a-zA-Z0-9 ]', ' ')
+        $open = & gh issue list --repo $repo --state open --search $query --limit 100 --json title
         if ($LASTEXITCODE -ne 0) { throw 'Could not check open audit issues' }
         if (@($open | ConvertFrom-Json | Where-Object { $_.title -ceq $title }).Count -eq 0) {
             $bodyFile = Join-Path $directory 'notification.txt'

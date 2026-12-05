@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paved-road-observability
+  labels:
+    project: paved-road
+    pod-security.kubernetes.io/enforce: restricted

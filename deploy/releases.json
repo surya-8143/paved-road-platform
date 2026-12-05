@@ -1,7 +1,7 @@
 {
   "workflow_sha": "ae9fce4325796a513e52492e0bf4850948108b6a",
   "services": {
-    "demo": {"repository": "surya-8143/paved-road-demo-service", "commit": "3ac8a84a4e647d81ea9c2b87a97e229ed99e9c18"},
-    "template": {"repository": "surya-8143/paved-road-template", "commit": "ce8dfb70cc01f88d6f3c2ef82015a4015bad0588"}
+    "demo": {"repository": "surya-8143/paved-road-demo-service", "commit": "3ca0007e9aa9769225092c4d7874429c652845d9"},
+    "template": {"repository": "surya-8143/paved-road-template", "commit": "7fc3c2f1b348c2868064b6428e42ba57897ed6f9"}
   }
 }

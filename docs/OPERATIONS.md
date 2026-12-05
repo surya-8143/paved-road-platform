@@ -2,6 +2,8 @@
 
 ## Notifications
 
+The December 5 test verified the alarm state transition, successful SNS publication and receipt in the owner's mailbox. A separate smoke after drift repair verified the persisted counter. [Dated evidence](evidence/aws-operations-2026-12-05.json)
+
 `bootstrap/alerts` owns one project SNS topic, one owner-requested email subscription and a USD 1 monthly
 account COST budget with actual-cost alerts above 80% and 100%. Credits are excluded so they do not hide
 resource consumption. This budget covers the account, not just tagged project resources. It is delayed

@@ -1,0 +1,207 @@
+{
+  "initial_release": {
+    "at": "2026-12-05T02:55:43.180736+00:00",
+    "plan_sha256": "4a96e883884c4e9ba865d84393ea7ecda33f20ef38cec9ad87adacbebda99f2d",
+    "passed": true,
+    "smoke_status": "passed",
+    "infrastructure_applied": true,
+    "service": "demo",
+    "source_commit": "3ac8a84a4e647d81ea9c2b87a97e229ed99e9c18",
+    "smoke": {
+      "at": "2026-12-05T02:56:09.102603+00:00",
+      "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+      "unauthenticated_status": 403,
+      "counter_values": [
+        1,
+        2
+      ],
+      "dynamodb_consistent_read": 2,
+      "url_authentication": "AWS_IAM",
+      "passed": true
+    }
+  },
+  "structured_logs": {
+    "at": "2026-12-05T02:56:44.512931+00:00",
+    "log_group": "/aws/lambda/paved-demo",
+    "event_fields": [
+      "duration_ms",
+      "event",
+      "level",
+      "method",
+      "request_id",
+      "route",
+      "status_code",
+      "timestamp"
+    ],
+    "routes": [
+      "/healthz",
+      "/hello/{name}",
+      "/hits"
+    ],
+    "sample": {
+      "window_days": 30,
+      "window_end": "2026-12-05T02:56:44.508645+00:00",
+      "complete_window_asserted": false,
+      "requests": 3,
+      "server_failures": 0,
+      "availability": 1.0,
+      "p95_duration_ms": 2191.875,
+      "error_budget_requests": 0.03,
+      "error_budget_remaining_requests": 0.03,
+      "last_week_failures": 0,
+      "freeze_features": false,
+      "status": "insufficient_data"
+    }
+  },
+  "alarm": {
+    "at": "2026-12-05T02:59:40.987449+00:00",
+    "project_topic": "arn:aws:sns:ap-southeast-2:853611856718:paved-road-alerts",
+    "states": [
+      {
+        "timestamp": "2026-12-05T08:28:21.553000+05:30",
+        "state": "ALARM",
+        "reason": "Threshold Crossed: 1 datapoint [4.0 (05/12/26 02:53:00)] was greater than or equal to the threshold (1.0)."
+      },
+      {
+        "timestamp": "2026-12-05T08:27:21.561000+05:30",
+        "state": "OK",
+        "reason": "Threshold Crossed: 1 datapoint [0.0 (05/12/26 02:52:00)] was not greater than or equal to the threshold (1.0)."
+      }
+    ],
+    "actions": [
+      {
+        "timestamp": "2026-12-05T08:28:21.601000+05:30",
+        "summary": "Successfully executed action arn:aws:sns:ap-southeast-2:853611856718:paved-road-alerts",
+        "state": "Succeeded"
+      }
+    ],
+    "alarm_configurations": [
+      {
+        "name": "paved-demo-errors",
+        "metric": "Errors",
+        "enabled": true,
+        "targets": [
+          "arn:aws:sns:ap-southeast-2:853611856718:paved-road-alerts"
+        ]
+      },
+      {
+        "name": "paved-demo-throttles",
+        "metric": "Throttles",
+        "enabled": true,
+        "targets": [
+          "arn:aws:sns:ap-southeast-2:853611856718:paved-road-alerts"
+        ]
+      }
+    ],
+    "sns_handoff_verified": true,
+    "mailbox_receipt": "owner confirmed receipt of the ALARM email on 2026-12-05"
+  },
+  "drift": {
+    "at": "2026-12-05T02:58:59.077761+00:00",
+    "service": "demo",
+    "region": "ap-southeast-2",
+    "account_plan": "FREE",
+    "free_tier_rows_checked": 0,
+    "above_threshold_count": 0,
+    "drift": {
+      "status": "detected",
+      "changes": [
+        {
+          "address": "module.service.aws_lambda_function.service",
+          "actions": [
+            "update"
+          ]
+        }
+      ]
+    },
+    "attention_required": true,
+    "issue": "https://github.com/surya-8143/paved-road-platform/issues/8"
+  },
+  "repaired_release": {
+    "at": "2026-12-05T03:09:07.679726+00:00",
+    "plan_sha256": "e8152b9f7c27a7c20c4e8297bc89be2a6bcc749f293cc16c3fe2ada1ae1d4f79",
+    "smoke_status": "pending",
+    "infrastructure_applied": true,
+    "automatic_smoke_completed": false,
+    "verification": "interrupted after apply; standalone smoke verified after session resumed",
+    "service": "demo",
+    "source_commit": "3ac8a84a4e647d81ea9c2b87a97e229ed99e9c18",
+    "smoke": {
+      "at": "2026-12-05T07:47:19.178216+00:00",
+      "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+      "unauthenticated_status": 403,
+      "counter_values": [
+        3,
+        4
+      ],
+      "dynamodb_consistent_read": 4,
+      "url_authentication": "AWS_IAM",
+      "passed": true
+    }
+  },
+  "repaired_audit": {
+    "at": "2026-12-05T07:48:06.750919+00:00",
+    "service": "demo",
+    "region": "ap-southeast-2",
+    "account_plan": "FREE",
+    "free_tier_rows_checked": 0,
+    "above_threshold_count": 0,
+    "drift": {
+      "status": "clean",
+      "changes": []
+    },
+    "attention_required": false
+  },
+  "cleanup": {
+    "at": "2026-12-05T07:52:00.984583+00:00",
+    "action": "destroy",
+    "region": "ap-southeast-2",
+    "plan_sha256": "31d565227ec8d09bcf272937bb795b625fac981ef0976cfbc178f6f870b93e4f",
+    "passed": true,
+    "resources_destroyed": 6
+  },
+  "cleanup_audit": {
+    "at": "2026-12-05T07:52:43.070697+00:00",
+    "service": "demo",
+    "region": "ap-southeast-2",
+    "account_plan": "FREE",
+    "free_tier_rows_checked": 0,
+    "above_threshold_count": 0,
+    "drift": {
+      "status": "not_deployed",
+      "changes": [],
+      "remaining": [],
+      "expected": "workload removed by last recorded destroy"
+    },
+    "attention_required": false
+  },
+  "final_inventory": {
+    "at": "2026-12-05T07:54:41.109636+00:00",
+    "scope": "personal account, Sydney workload, account-wide budget",
+    "account_plan": "FREE",
+    "plan_status": "ACTIVE",
+    "reported_credit": {
+      "amount": 159.999744,
+      "unit": "USD"
+    },
+    "budget_limit": {
+      "Amount": "1.0",
+      "Unit": "USD"
+    },
+    "budget_period": "MONTHLY",
+    "budget_reported_spend": {
+      "Amount": "0.0",
+      "Unit": "USD"
+    },
+    "budget_includes_credits": false,
+    "bounded_roles_retained": [
+      "demo-runtime",
+      "template-runtime"
+    ],
+    "state_bucket_versioning": "Enabled",
+    "service_state_resource_count": 0,
+    "current_service_state_locks": 0,
+    "confirmed_subscription_count": 1,
+    "pending_subscription_count": 0
+  }
+}

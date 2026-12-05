@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-05T08:00:21.459729+00:00",
+  "release_source": "3ca0007e9aa9769225092c4d7874429c652845d9",
+  "gitops_revision": "44e51adfb528dd12783b401f27f04bed1a16a4df",
+  "image": "ghcr.io/surya-8143/paved-road-demo-service@sha256:f3dffb4071a96d8717dcf57bb13931fdab381a0f510096f814edd37f8f298d43",
+  "argocd_sync": "Synced",
+  "argocd_health": "Healthy",
+  "available_replicas": 1,
+  "health_and_greeting_passed": true,
+  "consecutive_counter_values": [
+    1,
+    2
+  ],
+  "storage": "process-local",
+  "request_sample": {
+    "window_days": 30,
+    "window_end": "2026-12-05T08:00:21.459268+00:00",
+    "complete_window_asserted": false,
+    "requests": 3,
+    "server_failures": 0,
+    "availability": 1.0,
+    "p95_duration_ms": 1.971,
+    "error_budget_requests": 0.03,
+    "error_budget_remaining_requests": 0.03,
+    "last_week_failures": 0,
+    "freeze_features": false,
+    "status": "insufficient_data"
+  }
+}

@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - name: Install pinned tools
         run: |
-          python3 scripts/install_tools.py actionlint trivy conftest tofu
+          python3 scripts/install_tools.py actionlint trivy conftest tofu kubectl
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate workflow and helper behavior
         run: |
@@ -36,6 +36,13 @@ jobs:
             exit 1
           fi
           python3 -c 'import json; r=json.load(open("build/negative-scan/scan.json")); assert any(v["Severity"] in ("HIGH", "CRITICAL") for i in r["Results"] for v in i.get("Vulnerabilities", []))'
+      - name: Validate the local monitoring configuration
+        run: |
+          kubectl kustomize kubernetes/observability > build/observability.yaml
+          image=$(awk '$1 == "image:" && $2 ~ /^prom\/prometheus@sha256:/ {print $2}' kubernetes/observability/monitoring.yaml)
+          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+            --volume "$PWD/kubernetes/observability:/etc/prometheus:ro" --entrypoint /bin/promtool "$image" \
+            test rules /etc/prometheus/probe-rule-test.yml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -4,6 +4,8 @@ This is a single-node learning environment, tested on Ubuntu 24.04/WSL2 and Dock
 
 ## Install and reproduce
 
+The [local monitoring guide](LOCAL_MONITORING.md) adds Prometheus, HTTP probes and Grafana after the demo service is healthy.
+
 Run from a clone of this platform repository using Python 3.12 and the system `python3-yaml` package (tested 6.0.1):
 
 ```bash

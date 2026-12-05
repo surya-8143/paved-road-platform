@@ -5,7 +5,7 @@ Use the recorded evidence for historical results and the runbooks for a fresh de
 ## Suggested sequence
 
 1. Open the platform README and architecture diagram. Explain the three repositories: reusable platform, application template and generated consumer. Show that the consumer calls an immutable shared workflow revision.
-2. Open the successful service CI runs and retained `v0.1.0-supply-chain` releases linked in `SUPPLY_CHAIN_EVIDENCE.md`. Show separate Lambda and native AMD64/ARM64 gates, signed artifacts and SBOMs. Explain why rebuilding after scanning would break the evidence chain.
+2. Open the successful service CI runs and retained `v0.2.1-operations` releases linked in `SUPPLY_CHAIN_EVIDENCE.md`. Show separate Lambda and native AMD64/ARM64 gates, signed artifacts and SBOMs. Explain why rebuilding after scanning would break the evidence chain.
 3. Run the platform unit suite and infrastructure checks from the README. Point to tests for unknown capacity, replacements, wrong accounts, changed packages/plans and low-credit cleanup. Show that the deliberately vulnerable fixture must fail.
 4. Follow `KUBERNETES.md` for local Argo CD health, 15 admission checks and seven recovery checks. Explain the native guard added after discovering that a graceful Kyverno shutdown removes webhooks. The single-node cluster and default CNI do not provide high availability or enforced NetworkPolicy.
 5. Follow `AWS_BOOTSTRAP.md` for a fresh cloud plan/apply using a signed release. Review the six resources and exact plan digest. Show an anonymous request rejected with 403, signed health/hello requests, and counter increments verified by a consistent DynamoDB read.
@@ -26,7 +26,7 @@ Use the recorded evidence for historical results and the runbooks for a fresh de
 ## Recorded walkthrough
 
 Watch the [five-minute video](demo/paved-road-demo.mp4). Each chapter shows captured command output.
-The voice reads a prepared narration. AWS results carry their original November dates. The
+The voice reads a prepared narration. AWS release, alarm and cleanup results are dated December 5. The
 [terminal session](demo/terminal-session.json) contains the commands, full output and narration.
 
 ## Claims that are not supported

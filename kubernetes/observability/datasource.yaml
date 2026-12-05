@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Paved Road Prometheus
+    uid: paved-prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

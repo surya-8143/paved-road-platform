@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-05T08:00:23.192783+00:00",
+  "cluster": "kind-paved-road",
+  "grafana_version": "13.3.2",
+  "dashboard_uid": "paved-service",
+  "panels": [
+    "HTTP probe success",
+    "HTTP response code",
+    "End-to-end probe duration",
+    "Failed probes in the last 5 minutes"
+  ],
+  "probe_success_via_grafana": {
+    "greeting": 1.0,
+    "health": 1.0
+  },
+  "rule": {
+    "name": "PavedDemoProbeUnavailable",
+    "health": "ok",
+    "state": "inactive"
+  },
+  "scope": "in-cluster synthetic HTTP probes of the local demo",
+  "passed": true
+}

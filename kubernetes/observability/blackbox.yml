@@ -1,0 +1,17 @@
+modules:
+  health:
+    prober: http
+    timeout: 4s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      follow_redirects: false
+      fail_if_body_not_matches_regexp: ['"status"\s*:\s*"ok"']
+  greeting:
+    prober: http
+    timeout: 4s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      follow_redirects: false
+      fail_if_body_not_matches_regexp: ['"message"\s*:\s*"Hello, probe!"']
