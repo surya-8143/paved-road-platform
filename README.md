@@ -2,7 +2,7 @@
 
 A small platform-engineering project for reproducible Python services, reviewed AWS serverless infrastructure, and local Kubernetes admission controls.
 
-**Start with the [five-minute narrated demo](docs/demo/paved-road-demo.mp4) or the [engineering write-up](docs/BUILDING_PAVED_ROAD.md).** The December release passed both architecture gates and ran on local Kubernetes. Six deliberately unsafe pull requests failed the hosted infrastructure policy. In November the preceding release ran on AWS Lambda and DynamoDB, recovered from controlled drift and was removed with a reviewed plan. See the [dated acceptance record](docs/PROJECT_STATUS.md).
+**Start with the [five-minute narrated demo](docs/demo/paved-road-demo.mp4) or the [engineering write-up](docs/BUILDING_PAVED_ROAD.md).** On December 5 the signed Lambda package served authenticated requests, persisted writes in DynamoDB and triggered a real alarm email during a controlled throttle. A reviewed repair restored service. Teardown and an independent audit verified removal of all six workload resources. The local Kubernetes deployment has a [Grafana dashboard](docs/LOCAL_MONITORING.md). Six deliberately unsafe PRs failed the hosted infrastructure gate. [Acceptance record](docs/PROJECT_STATUS.md)
 
 ```mermaid
 flowchart LR

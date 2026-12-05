@@ -1,0 +1,10 @@
+groups:
+  - name: paved-demo
+    rules:
+      - alert: PavedDemoProbeUnavailable
+        expr: probe_success{job="paved-demo-probe"} == 0 or up{job="paved-demo-probe"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'HTTP probe failed for {{ $labels.endpoint }}'
+          description: 'Inspect the demo deployment, service endpoints and response body.'

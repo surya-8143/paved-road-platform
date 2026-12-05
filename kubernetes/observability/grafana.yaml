@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: paved-dashboard}}
+  template:
+    metadata: {labels: {app: paved-dashboard}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        fsGroup: 472
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: grafana
+          image: grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+          env:
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: 'true'}
+            - {name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Viewer}
+            - {name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION, value: 'true'}
+            - {name: GF_AUTH_DISABLE_LOGIN_FORM, value: 'true'}
+            - {name: GF_PLUGINS_PREINSTALL_DISABLED, value: 'true'}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: 'false'}
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: 'false'}
+            - {name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES, value: 'false'}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          readinessProbe: {httpGet: {path: /api/health, port: 3000}}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/grafana}
+            - {name: temp, mountPath: /tmp}
+            - {name: datasource, mountPath: /etc/grafana/provisioning/datasources, readOnly: true}
+            - {name: provider, mountPath: /etc/grafana/provisioning/dashboards, readOnly: true}
+            - {name: dashboard, mountPath: /etc/paved-dashboards, readOnly: true}
+      volumes:
+        - {name: data, emptyDir: {sizeLimit: 128Mi}}
+        - {name: temp, emptyDir: {sizeLimit: 32Mi}}
+        - {name: datasource, configMap: {name: grafana-datasources}}
+        - {name: provider, configMap: {name: grafana-provider}}
+        - {name: dashboard, configMap: {name: grafana-dashboards}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grafana}
+spec:
+  selector: {app: paved-dashboard}
+  ports: [{name: http, port: 3000, targetPort: 3000}]

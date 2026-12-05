@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: paved-monitor}}
+  template:
+    metadata: {labels: {app: paved-monitor}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: prometheus
+          image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=24h
+            - --storage.tsdb.retention.size=64MB
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 30m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          readinessProbe: {httpGet: {path: /-/ready, port: 9090}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus, readOnly: true}
+            - {name: samples, mountPath: /prometheus}
+        - name: probe
+          image: prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13
+          args: [--config.file=/etc/probe/blackbox.yml, '--web.listen-address=127.0.0.1:9115']
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 100m, memory: 64Mi}}
+          volumeMounts:
+            - {name: probe-config, mountPath: /etc/probe, readOnly: true}
+      volumes:
+        - {name: config, configMap: {name: prometheus-config}}
+        - {name: probe-config, configMap: {name: probe-config}}
+        - {name: samples, emptyDir: {sizeLimit: 160Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus}
+spec:
+  selector: {app: paved-monitor}
+  ports: [{name: http, port: 9090, targetPort: 9090}]

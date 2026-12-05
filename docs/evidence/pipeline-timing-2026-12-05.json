@@ -1,0 +1,263 @@
+{
+  "at": "2026-12-05T07:54:58.013850+00:00",
+  "method": "Latest ten completed workflow records per repository/event, including failed runs. Wall time is GitHub updated_at minus created_at and includes queue time. A re-run can extend the interval. Empty groups have no median.",
+  "groups": [
+    {
+      "repository": "paved-road-platform",
+      "workflow": "platform-checks.yml",
+      "event": "push",
+      "sample_count": 9,
+      "median_elapsed_seconds": 40,
+      "samples": [
+        {
+          "id": 47469582416,
+          "seconds": 53,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 46295105670,
+          "seconds": 52,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44850646132,
+          "seconds": 42,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44748813359,
+          "seconds": 40,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44695123934,
+          "seconds": 39,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44691799548,
+          "seconds": 34,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44659826962,
+          "seconds": 46,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44573325192,
+          "seconds": 14,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44572311099,
+          "seconds": 23,
+          "result": "failure",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "repository": "paved-road-platform",
+      "workflow": "platform-checks.yml",
+      "event": "pull_request",
+      "sample_count": 7,
+      "median_elapsed_seconds": 42,
+      "samples": [
+        {
+          "id": 47469440520,
+          "seconds": 57,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 47311541678,
+          "seconds": 41,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 47311522956,
+          "seconds": 46,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 47311503488,
+          "seconds": 40,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 47311483158,
+          "seconds": 42,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 47311463484,
+          "seconds": 40,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 47311439802,
+          "seconds": 44,
+          "result": "failure",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "repository": "paved-road-demo-service",
+      "workflow": "ci.yml",
+      "event": "push",
+      "sample_count": 6,
+      "median_elapsed_seconds": 218.5,
+      "samples": [
+        {
+          "id": 47495827171,
+          "seconds": 249,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 46360692998,
+          "seconds": 182,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44751344758,
+          "seconds": 207,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44691820011,
+          "seconds": 216,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44660420646,
+          "seconds": 317,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44657834823,
+          "seconds": 221,
+          "result": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "repository": "paved-road-demo-service",
+      "workflow": "ci.yml",
+      "event": "pull_request",
+      "sample_count": 0,
+      "median_elapsed_seconds": null,
+      "samples": []
+    },
+    {
+      "repository": "paved-road-template",
+      "workflow": "ci.yml",
+      "event": "push",
+      "sample_count": 10,
+      "median_elapsed_seconds": 192.5,
+      "samples": [
+        {
+          "id": 47495827253,
+          "seconds": 263,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 47471040440,
+          "seconds": 94,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 46360687720,
+          "seconds": 189,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 46295117887,
+          "seconds": 196,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44751330598,
+          "seconds": 223,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44748820923,
+          "seconds": 201,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44691811051,
+          "seconds": 187,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44575315864,
+          "seconds": 235,
+          "result": "success",
+          "attempt": 1
+        },
+        {
+          "id": 44574350811,
+          "seconds": 97,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 44573337693,
+          "seconds": 81,
+          "result": "failure",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "repository": "paved-road-template",
+      "workflow": "ci.yml",
+      "event": "pull_request",
+      "sample_count": 2,
+      "median_elapsed_seconds": 66.5,
+      "samples": [
+        {
+          "id": 44574717391,
+          "seconds": 90,
+          "result": "failure",
+          "attempt": 1
+        },
+        {
+          "id": 44572789483,
+          "seconds": 43,
+          "result": "failure",
+          "attempt": 1
+        }
+      ]
+    }
+  ]
+}

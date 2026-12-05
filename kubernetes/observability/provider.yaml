@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Paved Road
+    folder: Paved Road
+    type: file
+    allowUiUpdates: false
+    options: {path: /etc/paved-dashboards}

@@ -29,7 +29,7 @@ def capture(root, destination, service_python):
         (
             "Review the artifact",
             ".",
-            "jq '{commit,lambda_sha256,architectures:[.architectures[].architecture]}' ../.local/releases/observed-demo/release.json",
+            "jq '{commit,lambda_sha256,architectures:[.architectures[].architecture]}' ../.local/releases/patched-demo/release.json",
             "This is the downloaded release manifest. The ZIP and the container have different dependency trees, so the workflow scans them separately. Both container architectures are built on native runners. The publication job receives the image bytes that passed scanning. The signed manifest binds the ZIP digest to the source commit. The verifier checks the signing identity, software bills of materials and the two children of the signed image index before an operator can apply a cloud plan.",
         ),
         (
@@ -47,14 +47,14 @@ def capture(root, destination, service_python):
         (
             "Verify the AWS request path",
             ".",
-            "jq '{at,unauthenticated_status,counter_values,dynamodb_consistent_read,url_authentication}' docs/evidence/aws-demo-smoke-2026-11-29.json",
+            "jq '.initial_release.smoke | {at,unauthenticated_status,counter_values,dynamodb_consistent_read,url_authentication}' docs/evidence/aws-operations-2026-12-05.json",
             "Here the terminal reads a dated AWS smoke result. An anonymous request received a forbidden response. A signed caller reached the same service and incremented the counter twice. A strongly consistent database read returned the second value. The runtime role can update its own counter key. The operator deploys using temporary credentials because the managed personal account restricts creation of an identity provider. Live federation from GitHub would require an account that permits that setup.",
         ),
         (
             "Inspect operations and cleanup",
             ".",
-            "jq '{confirmed_email_subscriptions,pending_subscriptions,budget_limit}' docs/evidence/aws-alerts-2026-11-30.json && jq '{resources_destroyed,bootstrap_retained}' docs/evidence/aws-demo-cleanup-2026-11-29.json",
-            "These two files describe different events and are labelled by date. AWS confirmed an email subscription and a one dollar monthly budget. The earlier service teardown removed six workload resources, including the table and logs. The private state bucket and bounded runtime roles were retained for another run. For operations, the project checks usage and drift through a local audit. The SLO report counts HTTP failures. A short demonstration produces insufficient data for a thirty day reliability claim.",
+            "jq '{sns_handoff:.alarm.sns_handoff_verified,receipt:.alarm.mailbox_receipt,removed:.cleanup.resources_destroyed,remaining:.cleanup_audit.drift.remaining}' docs/evidence/aws-operations-2026-12-05.json",
+            "The controlled throttle triggered a real CloudWatch alarm. AWS recorded a successful action on the project notification topic, and the recipient confirmed the email arrived. The read-only audit found the changed concurrency setting and opened a GitHub issue. After repair, signed requests passed again. A deletion-only plan removed six workload resources. An independent audit checked AWS and the saved state. The budget and private state bucket remain available for future runs.",
         ),
         (
             "Measure onboarding",

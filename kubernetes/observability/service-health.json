@@ -1,0 +1,134 @@
+{
+  "uid": "paved-service",
+  "title": "Paved Road service health",
+  "description": "HTTP probes against the local Kubernetes service. Each probe checks status and response content.",
+  "schemaVersion": 39,
+  "editable": false,
+  "tags": [
+    "paved-road"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP probe success",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "paved-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_success{job=\"paved-demo-probe\"}",
+          "legendFormat": "{{endpoint}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "HTTP response code",
+      "type": "stat",
+      "gridPos": {
+        "x": 13,
+        "y": 0,
+        "w": 11,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "paved-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_http_status_code{job=\"paved-demo-probe\"}",
+          "legendFormat": "{{endpoint}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "End-to-end probe duration",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 13,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "paved-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_duration_seconds{job=\"paved-demo-probe\"}",
+          "legendFormat": "{{endpoint}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Failed probes in the last 5 minutes",
+      "type": "stat",
+      "gridPos": {
+        "x": 13,
+        "y": 9,
+        "w": 11,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "paved-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count_over_time(probe_success{job=\"paved-demo-probe\"}[5m]) - sum_over_time(probe_success{job=\"paved-demo-probe\"}[5m])",
+          "legendFormat": "{{endpoint}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

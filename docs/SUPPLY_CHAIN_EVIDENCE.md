@@ -1,5 +1,11 @@
 # Supply-chain evidence
 
+## Security rebuild verified December 5, 2026
+
+A rebuild of the template stopped before publishing after seven high-severity findings on each container architecture. Three advisories affected BusyBox packages and OpenSSL libraries. Both repositories now install the patched Alpine packages. Independent checks verified both final release bundles against their signing identity, source commit, ZIP, SBOMs and image index. The December 5 AWS smoke and these final releases have the same Lambda ZIP SHA-256. The container digests changed. [Blocked run](https://github.com/surya-8143/paved-road-template/actions/runs/47471040440) · [Final scan records](evidence/container-patch-2026-12-05.json)
+
+The [demo archive](https://github.com/surya-8143/paved-road-demo-service/releases/tag/v0.2.1-operations) and [template archive](https://github.com/surya-8143/paved-road-template/releases/tag/v0.2.1-operations) are the current inputs for the Free Plan runbook.
+
 ## Operations release verified December 4, 2026
 
 The [demo CI](https://github.com/surya-8143/paved-road-demo-service/actions/runs/46360692998) and [template CI](https://github.com/surya-8143/paved-road-template/actions/runs/46360687720) produced the same Lambda SHA-256, `5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0`. Both downloaded bundles passed verification of the signed manifest, ZIP, SBOM, image index and both signed architecture images. The pins are in [deploy/releases.json](../deploy/releases.json).

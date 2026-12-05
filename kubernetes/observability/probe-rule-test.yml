@@ -1,0 +1,20 @@
+rule_files: [/etc/prometheus/alert_rules.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="paved-demo-probe",endpoint="health",instance="health"}'
+        values: '1 0 0 0 0 0 0'
+      - series: 'probe_success{job="paved-demo-probe",endpoint="greeting",instance="greeting"}'
+        values: '1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: PavedDemoProbeUnavailable
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: PavedDemoProbeUnavailable
+        exp_alerts:
+          - exp_labels: {endpoint: health, instance: health, job: paved-demo-probe, severity: warning}
+            exp_annotations:
+              summary: HTTP probe failed for health
+              description: Inspect the demo deployment, service endpoints and response body.
