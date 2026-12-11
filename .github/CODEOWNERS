@@ -1,0 +1,12 @@
+# Owners are requested for review on changes to these paths.
+# Solo project: GitHub does not require their approval unless branch protection says so.
+*                            @surya-8143
+/.github/                    @surya-8143
+/bootstrap/                  @surya-8143
+/deploy/                     @surya-8143
+/modules/                    @surya-8143
+/examples/                   @surya-8143
+/policy/                     @surya-8143
+/kubernetes/                 @surya-8143
+/scripts/                    @surya-8143
+/tools/                      @surya-8143
