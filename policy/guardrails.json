@@ -4,7 +4,13 @@
     "max_read_capacity": 5,
     "max_write_capacity": 5,
     "max_alarms": 4,
-    "public_exceptions": {},
+    "public_exceptions": {
+      "paved-offline-demo": {
+        "reason": "demo",
+        "review": "https://github.com/surya-8143/paved-road-platform/pull/10",
+        "expires_at": "2099-01-01T00:00:00Z"
+      }
+    },
     "approved_module_sha256": "3a8a2a3bf2a34ddffb8bcd87b8ddebda38b30203620db2f4ecf03908fd2a38a2"
   }
 }
