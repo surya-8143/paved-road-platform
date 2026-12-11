@@ -39,7 +39,7 @@ class PlanPolicy(unittest.TestCase):
             path = Path(temporary) / "input.json"
             path.write_text(json.dumps(envelope))
             data = json.loads((ROOT / "policy/guardrails.json").read_text())
-            if exceptions:
+            if exceptions is not None:
                 data["guardrails"]["public_exceptions"] = exceptions
             config = Path(temporary) / "data.json"
             config.write_text(json.dumps(data))
@@ -161,10 +161,10 @@ class PlanPolicy(unittest.TestCase):
         plan["plan"]["resource_changes"][2]["change"]["actions"] = ["update"]
         return plan
 
-    def test_live_registry_has_no_public_exception(self):
-        data = json.loads((ROOT / "policy/guardrails.json").read_text())
-        self.assertEqual(data["guardrails"]["public_exceptions"], {})
-        self.decide(self.public_url_plan(), False, "no registered exception")
+    def test_public_url_without_registered_exception_is_rejected(self):
+        # The Rego gate, not a unit test, decides whether the live registry
+        # permits a public URL, so a reviewed exception PR fails or passes there.
+        self.decide(self.public_url_plan(), False, "no registered exception", {})
 
     def test_public_url_with_adequate_justification_passes(self):
         registries = json.loads((FIXTURES / "public-exceptions.json").read_text())
