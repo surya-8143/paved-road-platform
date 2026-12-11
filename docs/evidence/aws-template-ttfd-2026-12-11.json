@@ -1,0 +1,182 @@
+{
+  "at": "2026-12-11T08:50:00+00:00",
+  "service": "template",
+  "repository": "surya-8143/paved-road-template",
+  "release_commit": "7fc3c2f1b348c2868064b6428e42ba57897ed6f9",
+  "signing_workflow_sha": "ae9fce4325796a513e52492e0bf4850948108b6a",
+  "region": "ap-southeast-2",
+  "scope": "Cloud time-to-first-deploy for the second registered service (template), which had never been deployed to AWS. Each cycle starts at the reviewed saved-plan command and ends at the first passing automatic post-apply smoke. Each cycle is followed by a deletion-only teardown and an audit. The service repository, its signed release and its bootstrap runtime role already existed. Scaffolding, repository creation and CI are NOT included. No new service was created: the bootstrap deliberately allows at most two services and the policy allows two functions.",
+  "clock_note": "Start time from the Windows clock; smoke time from the WSL clock. They were observed within about 0.2 s of each other.",
+  "preflight": {
+    "account_plan": "FREE",
+    "status": "ACTIVE",
+    "reported_credit_usd": 159.999744,
+    "observed": {
+      "functions": 0,
+      "tables": 0,
+      "alarms": 0
+    },
+    "inventory_at": "2026-12-11T08:17:38.790916+00:00"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "plan_sha256": "cb97e17d27c9b3feddf1dcde41e8768f9ee7fee769deb2e2cc4ec3f12b2ebefc",
+      "planned_changes": "6 create (log group, 2 alarms, table 1/1 RCU/WCU, Lambda 128 MB reserved 2, Function URL AWS_IAM)",
+      "plan_review": "manual review of saved-plan JSON",
+      "smoke": {
+        "at": "2026-12-11T08:23:18.789216+00:00",
+        "service": "template",
+        "unauthenticated_status": 403,
+        "authenticated_health": {
+          "status": "ok",
+          "uptime_s": 1.1
+        },
+        "hello": {
+          "message": "Hello, Surya!"
+        },
+        "counter_values": [
+          1,
+          2
+        ],
+        "dynamodb_consistent_read": 2,
+        "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+        "url_authentication": "AWS_IAM",
+        "passed": true
+      },
+      "destroy_plan_sha256": "56641b3d777e01700453fa18925fd2f97bd27638b41bfeccbaae12b53ee480a6",
+      "destroyed_resources": 6,
+      "post_destroy_audit": "not_deployed",
+      "post_destroy_inventory": {
+        "functions": 0,
+        "tables": 0,
+        "alarms": 0
+      },
+      "plan_started": "2026-12-11T08:17:51.1727690Z",
+      "seconds_plan_start_to_passing_smoke": 327.616
+    },
+    {
+      "cycle": 2,
+      "plan_sha256": "e31f089e54e1e5f031197839775e4fe0aa6e50377ece1ec10b4826af6e985dd7",
+      "planned_changes": "6 create (log group, 2 alarms, table 1/1 RCU/WCU, Lambda 128 MB reserved 2, Function URL AWS_IAM)",
+      "plan_review": "scripted review of saved-plan JSON: exactly six creates, AWS_IAM URL, 128 MB, reserved concurrency 2",
+      "smoke": {
+        "at": "2026-12-11T08:32:05.922832+00:00",
+        "service": "template",
+        "unauthenticated_status": 403,
+        "authenticated_health": {
+          "status": "ok",
+          "uptime_s": 1.1
+        },
+        "hello": {
+          "message": "Hello, Surya!"
+        },
+        "counter_values": [
+          1,
+          2
+        ],
+        "dynamodb_consistent_read": 2,
+        "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+        "url_authentication": "AWS_IAM",
+        "passed": true
+      },
+      "destroy_plan_sha256": "662631c8587cb8cdd6ce5aea3d05bbd8bdb24d6ed0f0f87b3667969df234acd4",
+      "destroyed_resources": 6,
+      "post_destroy_audit": "not_deployed",
+      "post_destroy_inventory": {
+        "functions": 0,
+        "tables": 0,
+        "alarms": 0
+      },
+      "timing": "excluded: plan start time was not recorded"
+    },
+    {
+      "cycle": 3,
+      "plan_sha256": "f0da96bb0ca1c1c92ec08c6b3b5dbc25e85295060d0d76db39190fb66488f265",
+      "planned_changes": "6 create (log group, 2 alarms, table 1/1 RCU/WCU, Lambda 128 MB reserved 2, Function URL AWS_IAM)",
+      "plan_review": "scripted review of saved-plan JSON: exactly six creates, AWS_IAM URL, 128 MB, reserved concurrency 2",
+      "smoke": {
+        "at": "2026-12-11T08:40:09.329253+00:00",
+        "service": "template",
+        "unauthenticated_status": 403,
+        "authenticated_health": {
+          "status": "ok",
+          "uptime_s": 1.2
+        },
+        "hello": {
+          "message": "Hello, Surya!"
+        },
+        "counter_values": [
+          1,
+          2
+        ],
+        "dynamodb_consistent_read": 2,
+        "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+        "url_authentication": "AWS_IAM",
+        "passed": true
+      },
+      "destroy_plan_sha256": "241d2da246246bf2ebf0ef14194cc9a49878459cf7c1167f6abfa1932aa32d00",
+      "destroyed_resources": 6,
+      "post_destroy_audit": "not_deployed",
+      "post_destroy_inventory": {
+        "functions": 0,
+        "tables": 0,
+        "alarms": 0
+      },
+      "plan_started": "2026-12-11T08:35:25.5646458Z",
+      "seconds_plan_start_to_passing_smoke": 283.765
+    },
+    {
+      "cycle": 4,
+      "plan_sha256": "9f94c0317ccad95a81c1c9242422e8f1bab9d81907c1ca1f3596d388baa4a53f",
+      "planned_changes": "6 create (log group, 2 alarms, table 1/1 RCU/WCU, Lambda 128 MB reserved 2, Function URL AWS_IAM)",
+      "plan_review": "scripted review of saved-plan JSON: exactly six creates, AWS_IAM URL, 128 MB, reserved concurrency 2",
+      "smoke": {
+        "at": "2026-12-11T08:47:41.739513+00:00",
+        "service": "template",
+        "unauthenticated_status": 403,
+        "authenticated_health": {
+          "status": "ok",
+          "uptime_s": 1.1
+        },
+        "hello": {
+          "message": "Hello, Surya!"
+        },
+        "counter_values": [
+          1,
+          2
+        ],
+        "dynamodb_consistent_read": 2,
+        "lambda_sha256": "5da87e4f689cf68d04f00b3e156b272be19071f33b8d8ba802bb61afdc95fab0",
+        "url_authentication": "AWS_IAM",
+        "passed": true
+      },
+      "destroy_plan_sha256": "5c395865a22efb725692fc0d9f5ad5e3d6871a0e532d5acebd4a938b7b300841",
+      "destroyed_resources": 6,
+      "post_destroy_audit": "not_deployed",
+      "post_destroy_inventory": {
+        "functions": 0,
+        "tables": 0,
+        "alarms": 0
+      },
+      "plan_started": "2026-12-11T08:42:44.2029726Z",
+      "seconds_plan_start_to_passing_smoke": 297.537
+    }
+  ],
+  "timed_cycles_seconds": [
+    283.765,
+    297.537,
+    327.616
+  ],
+  "median_seconds": 297.537,
+  "final_inventory": {
+    "lambda_functions": 0,
+    "dynamodb_tables": 0,
+    "cloudwatch_alarms": 0,
+    "paved_log_groups": 0,
+    "method": "AWS CLI list/describe in ap-southeast-2 after the last audit, plus runner status and audit"
+  },
+  "credits_after_usd": 159.999744,
+  "credit_note": "The reported credit was unchanged after the runs. Billing and credit reporting lag, so this is not a final cost figure.",
+  "public_url_exception": "not run live: deploy/service hard-codes public_url = false and the runner refuses any non-AWS_IAM URL. A live run would require loosening those gates. The offline gate is covered by tests and draft PR #12."
+}

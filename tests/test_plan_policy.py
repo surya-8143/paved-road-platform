@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests/fixtures/policy"
 TAGS = {"Project": "paved-road", "Owner": "surya-8143", "Environment": "demo", "Service": "demo", "ManagedBy": "opentofu"}
 
 
@@ -38,7 +39,7 @@ class PlanPolicy(unittest.TestCase):
             path = Path(temporary) / "input.json"
             path.write_text(json.dumps(envelope))
             data = json.loads((ROOT / "policy/guardrails.json").read_text())
-            if exceptions:
+            if exceptions is not None:
                 data["guardrails"]["public_exceptions"] = exceptions
             config = Path(temporary) / "data.json"
             config.write_text(json.dumps(data))
@@ -151,3 +152,49 @@ class PlanPolicy(unittest.TestCase):
         for arn in ["arn:aws:sns:ap-southeast-2:999999999999:paved-road-alerts","arn:aws:sns:us-east-1:123456789012:paved-road-alerts","arn:aws:sns:ap-southeast-2:123456789012:foreign"]:
             alarm["values"]["alarm_actions"]=[arn]
             self.decide(env,False,"Unexpected alarm")
+
+    def public_url_plan(self):
+        plan = baseline()
+        resources = plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"]
+        resources[2]["values"]["authorization_type"] = "NONE"
+        resources[0]["values"]["reserved_concurrent_executions"] = 1
+        plan["plan"]["resource_changes"][2]["change"]["actions"] = ["update"]
+        return plan
+
+    def test_public_url_without_registered_exception_is_rejected(self):
+        # The Rego gate, not a unit test, decides whether the live registry
+        # permits a public URL, so a reviewed exception PR fails or passes there.
+        self.decide(self.public_url_plan(), False, "no registered exception", {})
+
+    def test_public_url_with_adequate_justification_passes(self):
+        registries = json.loads((FIXTURES / "public-exceptions.json").read_text())
+        self.decide(self.public_url_plan(), True, exceptions=registries["adequate"])
+
+    def test_public_url_with_short_justification_is_rejected(self):
+        registries = json.loads((FIXTURES / "public-exceptions.json").read_text())
+        for case in ("too_short", "padded_short"):
+            with self.subTest(case=case):
+                self.decide(self.public_url_plan(), False, "justification must be at least 10 non-blank characters: paved-demo", registries[case])
+
+    def test_public_url_exception_requires_platform_review_link(self):
+        registries = json.loads((FIXTURES / "public-exceptions.json").read_text())
+        self.decide(self.public_url_plan(), False, "must link its platform review PR", registries["unreviewed"])
+
+    def test_expired_exception_has_a_specific_message(self):
+        registries = json.loads((FIXTURES / "public-exceptions.json").read_text())
+        exception = copy.deepcopy(registries["adequate"])
+        exception["paved-demo"]["expires_at"] = "2020-01-01T00:00:00Z"
+        self.decide(self.public_url_plan(), False, "expired or has an invalid expiry", exception)
+
+    def test_wildcard_iam_role_and_policy_are_denied(self):
+        # Plan section 16 case 7. Service stacks may not create IAM at all: the
+        # resource-type allowlist rejects both resources before any policy body is read.
+        plan = baseline()
+        extra = json.loads((FIXTURES / "wildcard-iam-resources.json").read_text())["resources"]
+        self.assertIn('"Action":"s3:*"', extra[1]["values"]["policy"])
+        self.assertIn('"Resource":"*"', extra[1]["values"]["policy"])
+        plan["plan"]["planned_values"]["root_module"]["child_modules"][0]["resources"].extend(extra)
+        plan["plan"]["resource_changes"].extend({"address": r["address"], "type": r["type"], "change": {"actions": ["create"], "after": r["values"], "after_unknown": {}}} for r in extra)
+        for address in ("module.demo.aws_iam_role.wildcard", "module.demo.aws_iam_role_policy.wildcard"):
+            with self.subTest(address=address):
+                self.decide(plan, False, f"Resource type is not approved: {address}")

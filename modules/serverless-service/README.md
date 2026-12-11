@@ -8,7 +8,7 @@ Defaults: 128 MB, five-second timeout, two reserved executions, 512 MB temporary
 
 New AWS accounts can have concurrency quotas too small to reserve two executions. A deployment must check `lambda get-account-settings` first; do not silently remove the concurrency limit to make a deployment pass.
 
-`public_url = true` alone is insufficient: policy requires an unexpired reviewed exception for the exact function and at most one reserved execution. The current exception list is empty. AWS provider 6.73.0 manages public URL resource permissions; their creation, removal and restoration to IAM must be verified in AWS before claiming that demo path complete.
+`public_url = true` alone is insufficient: policy requires an unexpired reviewed exception for the exact function and at most one reserved execution. The exception needs a justification of at least 10 non-blank characters and a platform PR review link; each missing condition is reported by name ([ADR 0010](../../docs/adr/0010-function-url-with-iam-auth.md)). The current exception list is empty. AWS provider 6.73.0 manages public URL resource permissions; their creation, removal and restoration to IAM must be verified in AWS before claiming that demo path complete.
 
 ## Offline checks
 
