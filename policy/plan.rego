@@ -160,12 +160,60 @@ deny contains sprintf("Unexpected alarm configuration: %s", [r.address]) if {
 	not valid_alarm(r)
 }
 
+# A public (authorization_type NONE) Function URL needs a registered exception
+# for the exact function: a substantive justification, a reviewed platform PR
+# and an expiry in the future. The live registry is empty by default.
+min_public_exception_reason := 10
+
 valid_public_exception(name) if {
 	exception := data.guardrails.public_exceptions[name]
+	adequate_justification(exception)
+	reviewed_exception(exception)
+	unexpired_exception(exception)
+}
+
+adequate_justification(exception) if {
 	is_string(exception.reason)
-	count(exception.reason) >= 10
-	startswith(exception.review, "https://github.com/surya-8143/paved-road-platform/pull/")
+	count(trim_space(exception.reason)) >= min_public_exception_reason
+}
+
+reviewed_exception(exception) if {
+	is_string(exception.review)
+	regex.match(`^https://github\.com/surya-8143/paved-road-platform/pull/[0-9]+$`, exception.review)
+}
+
+unexpired_exception(exception) if {
+	is_string(exception.expires_at)
 	time.parse_rfc3339_ns(exception.expires_at) > time.now_ns()
+}
+
+public_url_functions contains r.values.function_name if {
+	some r in resources
+	r.type == "aws_lambda_function_url"
+	r.values.authorization_type == "NONE"
+}
+
+deny contains sprintf("Public function URL has no registered exception: %s", [name]) if {
+	some name in public_url_functions
+	not data.guardrails.public_exceptions[name]
+}
+
+deny contains sprintf("Public URL exception justification must be at least %d non-blank characters: %s", [min_public_exception_reason, name]) if {
+	some name in public_url_functions
+	exception := data.guardrails.public_exceptions[name]
+	not adequate_justification(exception)
+}
+
+deny contains sprintf("Public URL exception must link its platform review PR: %s", [name]) if {
+	some name in public_url_functions
+	exception := data.guardrails.public_exceptions[name]
+	not reviewed_exception(exception)
+}
+
+deny contains sprintf("Public URL exception is expired or has an invalid expiry: %s", [name]) if {
+	some name in public_url_functions
+	exception := data.guardrails.public_exceptions[name]
+	not unexpired_exception(exception)
 }
 
 valid_url(r) if {
