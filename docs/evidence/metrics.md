@@ -13,13 +13,14 @@ Collected 2026-12-11 from the [acceptance record](../PROJECT_STATUS.md) and the 
 | Demo service CI, main pushes | median 218.5 s (n=6) | 2026-12-05 | same; no demo PR runs in the sample | same |
 | First CI run of a generated repository | 221 s | 2026-11-20 | single GitHub run, CI duration only | [SUPPLY_CHAIN_EVIDENCE.md](../SUPPLY_CHAIN_EVIDENCE.md) |
 | Local onboarding (scaffold, Docker build, HTTP smoke) | 107.950 / 7.558 / 7.130 s, median 7.558 s | 2026-12-04 | `scripts/measure_onboarding.py`, three fresh directories, warm Docker cache allowed | [local-onboarding](local-onboarding-2026-12-04.json) |
+| Cloud time to first deploy, `template` service (reviewed saved plan to first passing authenticated smoke) | 283.765 / 297.537 / 327.616 s, median 297.537 s | 2026-12-11 | `Invoke-FreePlan.ps1` plan, review, apply with automatic smoke; excludes scaffolding, repo creation and CI; each cycle torn down | [aws-template-ttfd](aws-template-ttfd-2026-12-11.json) |
 | Clean kind cluster recreation to ready | 690.591 s | 2026-11-20 | `scripts/test_recreate_cluster.py` from a clean checkout; 21 other containers preserved | [recreation](recreation-2026-11-20.json) |
 
 ## Gates and tests
 
 | Metric | Value | Date | How measured | Source |
 | --- | --- | --- | --- | --- |
-| Unsafe PRs rejected by hosted policy gate | 6 of 6 | 2026-12-04 | draft PRs against the offline example, GitHub Actions | [GATE_EVIDENCE.md](../GATE_EVIDENCE.md) |
+| Unsafe PRs rejected by hosted policy gate | 6 of 6; 8 of 8 with PRs 11-12 | 2026-12-04 / 2026-12-11 | draft PRs against the offline example, GitHub Actions | [GATE_EVIDENCE.md](../GATE_EVIDENCE.md) |
 | Kubernetes admission checks | 15 accept/reject + 7 recovery checks passed | 2026-11-20 | `scripts/test_admission.py`, `scripts/test_kubernetes_recovery.py` | [admission-recreated](admission-recreated-2026-11-20.json), [recovery-recreated](recovery-recreated-2026-11-20.json) |
 | IAM simulations on the runtime role | 5 (1 allow, 4 deny) as expected | 2026-11-21 | IAM policy simulator | [aws-runtime-policy](aws-runtime-policy-2026-11-21.json) |
 | Application tests | 23 tests, 100% application coverage | 2026-12-05 | demo service CI | [PROJECT_STATUS.md](../PROJECT_STATUS.md) |
@@ -36,6 +37,7 @@ Collected 2026-12-11 from the [acceptance record](../PROJECT_STATUS.md) and the 
 | Concurrency brake | 2 -> 0 gave `TooManyRequestsException`; one-resource repair back to 2 | 2026-11-26 | [brake](aws-concurrency-brake-2026-11-26.json), [repair](aws-drift-repair-2026-11-26.json) |
 | Throttle alarm | 4 throttles -> ALARM, SNS action succeeded, email receipt confirmed | 2026-12-05 | [operations](aws-operations-2026-12-05.json) |
 | Latency sample | 3 eligible requests, 0 server failures, nearest-rank p95 2191.875 ms (target 500 ms; too few requests to assess the SLO) | 2026-12-05 | [operations](aws-operations-2026-12-05.json), [SLO.md](../SLO.md) |
+| Template service cycles | 4 deploys, 4 passing smokes (anonymous 403, counter 1/2 matched DynamoDB), 4 deletion-only teardowns; final inventory 0 functions, 0 tables, 0 alarms, 0 project log groups; credit unchanged at USD 159.999744 | 2026-12-11 | [aws-template-ttfd](aws-template-ttfd-2026-12-11.json) |
 | Post-cleanup inventory | 0 service resources, 0 state locks | 2026-12-05 | [operations](aws-operations-2026-12-05.json) |
 | Account credit / budget actual spend | USD 159.999744 credit; USD 0.00 actual spend, credits excluded (reporting lags) | 2026-12-05 | [operations](aws-operations-2026-12-05.json) |
 
